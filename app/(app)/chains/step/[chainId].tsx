@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickerField } from "../../../../src/components/PickerField";
@@ -12,7 +12,7 @@ import { chainSteps, saveChainPatch } from "../../../../src/features/chains";
 import { useClient } from "../../../../src/net/ConnectionProvider";
 import { useStore } from "../../../../src/store/store";
 import type { MacroInfo, ScriptActionInfo } from "../../../../src/store/types";
-import { colors, spacing } from "../../../../src/theme/theme";
+import { colors, radii, spacing } from "../../../../src/theme/theme";
 
 const PLACEHOLDER_HINT =
   "Unchanged options use the action’s saved settings. Type {alt} to insert the account’s name, or {name} for a value an earlier step returned.";
@@ -72,6 +72,18 @@ export default function ChainStepEditor() {
 
   return <Screen title={`Step ${index + 1}`} subtitle={action?.name ?? draft.name} back>
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      {action ? <View style={styles.field}>
+        <Txt variant="heading">Step name</Txt>
+        <TextInput
+          value={draft.name}
+          onChangeText={(name) => setDraft({ ...draft, name })}
+          onBlur={() => !draft.name.trim() && setDraft({ ...draft, name: action.name })}
+          placeholder={action.name}
+          placeholderTextColor={colors.textFaint}
+          style={styles.input}
+        />
+        <Txt variant="faint">Rename it to tell steps of the same action apart, e.g. in the chain's setup code.</Txt>
+      </View> : null}
       {nextField("onSuccess", "If it works")}
       {nextField("onFail", "If it fails")}
       <Txt variant="faint">A step fails when its action stops with an error or reports that it failed.</Txt>
@@ -95,5 +107,6 @@ export default function ChainStepEditor() {
 const styles = StyleSheet.create({
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
   field: { gap: spacing.xs },
+  input: { padding: spacing.sm, borderRadius: radii.sm, backgroundColor: colors.surfaceAlt, color: colors.text },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
 });
