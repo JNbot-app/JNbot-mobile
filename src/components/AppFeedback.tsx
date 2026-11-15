@@ -27,6 +27,7 @@ import {
   defaultApprovedFieldIds,
 } from "../features/altUpdateRequests";
 import { scriptUiResponse } from "../features/scriptUiResponses";
+import { chainIdFromPluginId } from "../generated/client-contract/chains";
 import { Badge, Button, Card, EmptyState, Txt } from "./ui";
 import { ToastViewport } from "./ToastViewport";
 import { openNotificationButton } from "../notifications/notificationButtons";
@@ -86,6 +87,11 @@ function OptionErrorNavigator() {
     }
     if (lastOpened.current === pluginId) return;
     lastOpened.current = pluginId;
+    const chainId = chainIdFromPluginId(pluginId);
+    if (chainId) {
+      router.push({ pathname: "/(app)/chains/settings/[chainId]", params: { chainId, view: "options" } });
+      return;
+    }
     router.push({
       pathname: "/(app)/automation",
       params: { scriptId: pluginId, source: "option-error" },

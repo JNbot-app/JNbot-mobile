@@ -11,12 +11,10 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Button, Txt } from '../ui';
@@ -26,6 +24,7 @@ import { PluginHeader } from './PluginHeader';
 import { PluginDetailsView } from './PluginDetailsView';
 import { PluginOptionsView } from './PluginOptionsView';
 import { PickerModal } from '../PickerField';
+import { SegmentedTabs } from '../SegmentedTabs';
 import { PresetBar, presetChoices } from './PresetBar';
 import {
   MAX_SCRIPT_INSTANCES,
@@ -505,54 +504,11 @@ function AutomationDrawer({
             isPinned={isPinned}
           />
 
-          {/* Segmented Tab Switcher (Options | Details) */}
-          <View style={styles.segmented} accessibilityRole="tablist">
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: activeTab === 'options' }}
-              onPress={() => {
-                if (process.env.EXPO_OS === 'ios') void Haptics.selectionAsync();
-                onChangeTab('options');
-              }}
-              style={[
-                styles.segment,
-                activeTab === 'options' && styles.segmentSelected,
-              ]}
-            >
-              <Txt
-                variant="label"
-                style={[
-                  styles.segmentLabel,
-                  activeTab === 'options' && styles.segmentLabelSelected,
-                ]}
-              >
-                Options
-              </Txt>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: activeTab === 'details' }}
-              onPress={() => {
-                if (process.env.EXPO_OS === 'ios') void Haptics.selectionAsync();
-                onChangeTab('details');
-              }}
-              style={[
-                styles.segment,
-                activeTab === 'details' && styles.segmentSelected,
-              ]}
-            >
-              <Txt
-                variant="label"
-                style={[
-                  styles.segmentLabel,
-                  activeTab === 'details' && styles.segmentLabelSelected,
-                ]}
-              >
-                Details
-              </Txt>
-            </Pressable>
-          </View>
+          <SegmentedTabs
+            tabs={[{ value: 'options', label: 'Options' }, { value: 'details', label: 'Details' }]}
+            value={activeTab}
+            onChange={onChangeTab}
+          />
 
           {/* Tab Content */}
           <ScrollView
@@ -716,37 +672,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
     gap: spacing.md,
-  },
-  segmented: {
-    flexDirection: 'row',
-    padding: 3,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-  },
-  segment: {
-    flex: 1,
-    minHeight: process.env.EXPO_OS === 'android' ? 44 : 38,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderRadius: radii.sm,
-    borderCurve: 'continuous',
-  },
-  segmentSelected: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  segmentLabel: {
-    fontSize: font.size.caption,
-    fontWeight: font.weight.medium,
-    color: colors.textMuted,
-  },
-  segmentLabelSelected: {
-    color: colors.text,
-    fontWeight: font.weight.bold,
   },
   optionTools: {
     gap: spacing.sm,

@@ -17,6 +17,7 @@ import {
   SHARE_KIND_LABELS,
   defaultPluginAction,
   entryOverview,
+  pluginChoices,
   previewBlocked,
   previewNeedsCheck,
   previewOverview,
@@ -35,16 +36,6 @@ import { ShareAskAi } from "../../../src/components/share/ShareAskAi";
 const keyOf = pluginKey;
 const INSTALL_LABELS = { none: "Install", update: "Update", installed: "Open" } as const;
 
-const CONFLICT_OPTIONS = [
-  { id: "replace", label: "Replace" },
-  { id: "skip", label: "Skip" },
-] as const;
-
-const UPDATE_OPTIONS = [
-  { id: "skip", label: "Keep yours" },
-  { id: "replace", label: "Update" },
-] as const;
-
 function PluginRow({
   plugin,
   action,
@@ -56,6 +47,7 @@ function PluginRow({
 }) {
   const [showCode, setShowCode] = useState(false);
   const blocked = plugin.state === "invalid" || plugin.state === "unsupported";
+  const choices = pluginChoices(plugin);
   return (
     <Card style={{ gap: spacing.xs }}>
       <View style={styles.badgeRow}>
@@ -74,15 +66,12 @@ function PluginRow({
           {plugin.reason ?? "This plugin cannot be installed."}
         </Txt>
       ) : null}
-      {plugin.state === "conflict" && onAction ? (
-        <ConflictChoices value={action} onChange={onAction} options={CONFLICT_OPTIONS} />
-      ) : null}
-      {plugin.state === "update" && onAction ? (
+      {choices && onAction ? (
         <ConflictChoices
           value={action}
           onChange={onAction}
-          options={UPDATE_OPTIONS}
-          title="This share has an update for this plugin:"
+          title={choices.title}
+          options={choices.options.map((option) => ({ id: option.value, label: option.label }))}
         />
       ) : null}
       {plugin.code ? (

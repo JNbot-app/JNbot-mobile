@@ -3,6 +3,8 @@ import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickerModal } from "../../../src/components/PickerField";
+import { BottomSheet } from "../../../src/components/BottomSheet";
+import { MenuRow } from "../../../src/components/MenuRow";
 import { ChainStepList } from "../../../src/components/chains/ChainStepList";
 import { ChainStepRow } from "../../../src/components/chains/ChainStepRow";
 import { ShareUpdateRow } from "../../../src/components/share/ShareUpdateRow";
@@ -46,6 +48,11 @@ export default function ChainEditor() {
   const [actions, setActions] = useState<ScriptActionInfo[] | null>(null);
   const [pickerIndex, setPickerIndex] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuAction = (action: () => void) => {
+    setMenuOpen(false);
+    action();
+  };
   const options = useMemo(() => chain ? getChainOptions(settings, chain) : null, [chain, settings]);
   const actionIds = useMemo(() => actions ? new Set(actions.map((action) => action.pluginId)) : undefined, [actions]);
   const active = useMemo(() => Object.values(activeScripts).some((script) => isChainScript(chainId, script)), [activeScripts, chainId]);
@@ -156,24 +163,15 @@ export default function ChainEditor() {
     title={options.name}
     subtitle={active ? "Running" : `${chain.chains.length} ${chain.chains.length === 1 ? "action" : "actions"}`}
     back
-    right={<>
-      {canShare ? (
-        <IconButton
-          bg="transparent"
-          accessibilityLabel="Share chain"
-          onPress={() => openShareLink({ kind: "chain", ref: chainId, title: options.name, ...(profileKey ? { profileKey } : {}) })}
-        >
-          <NativeIcon sf="square.and.arrow.up" material="share" size={21} color={colors.textMuted} />
-        </IconButton>
-      ) : null}
-      <IconButton bg="transparent" accessibilityLabel="Delete chain" onPress={removeChain}><NativeIcon sf="trash" material="delete-outline" size={21} color={colors.danger} /></IconButton>
-    </>}
+    right={<IconButton bg="transparent" accessibilityLabel="More chain actions" onPress={() => setMenuOpen(true)}>
+      <NativeIcon sf="ellipsis" material="more-horiz" size={21} color={colors.textMuted} />
+    </IconButton>}
   >
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <PressableCard accessibilityLabel="Chain settings" onPress={() => router.push({ pathname: '/(app)/chains/settings/[chainId]', params: { chainId } })} style={styles.settings}>
-          <NativeIcon sf="gearshape" material="settings" size={20} color={colors.textMuted} />
-          <Txt variant="heading" style={{ flex: 1 }}>Settings</Txt>
+        <PressableCard accessibilityLabel="Chain options" onPress={() => router.push({ pathname: '/(app)/chains/settings/[chainId]', params: { chainId, view: "options" } })} style={styles.settings}>
+          <NativeIcon sf="slider.horizontal.3" material="tune" size={20} color={colors.textMuted} />
+          <Txt variant="heading" style={{ flex: 1 }}>Options</Txt>
           <Txt variant="muted">{options.gamemode && options.gamemode !== "any" ? options.gamemode : ""}</Txt>
           <NativeIcon sf="chevron.right" material="chevron-right" size={18} color={colors.textFaint} />
         </PressableCard>
@@ -197,6 +195,13 @@ export default function ChainEditor() {
         {!canUseScripts ? <Txt variant="faint" style={styles.permission}>Script access is required to edit chains.</Txt> : !canUseAccounts ? <Txt variant="faint" style={styles.permission}>Account access is required to run chains.</Txt> : actions === null ? <Txt variant="faint" style={styles.permission}>Loading available actions…</Txt> : null}
       </View>
     </View>
+    <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} accessibilityLabel="Chain actions">
+      <View style={styles.menu}>
+        <MenuRow sf="gearshape" material="settings" title="Settings" onPress={() => menuAction(() => router.push({ pathname: '/(app)/chains/settings/[chainId]', params: { chainId } }))} />
+        {canShare ? <MenuRow sf="square.and.arrow.up" material="share" title="Share" onPress={() => menuAction(() => openShareLink({ kind: "chain", ref: chainId, title: options.name, ...(profileKey ? { profileKey } : {}) }))} /> : null}
+        <MenuRow sf="trash" material="delete-outline" title="Delete chain" danger onPress={() => menuAction(removeChain)} />
+      </View>
+    </BottomSheet>
     <PickerModal visible={pickerIndex !== null} title="Choose action" options={pickerOptions} value={pickerIndex === null ? undefined : chain.chains[pickerIndex]?.scriptId} multiple={false} onChange={(value) => { if (typeof value === "string") selectAction(value); }} onClose={() => setPickerIndex(null)} />
   </Screen>;
 }
@@ -204,6 +209,7 @@ export default function ChainEditor() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg },
+  menu: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   settings: { minHeight: 52, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.sm },
   intro: { gap: 2 },
   footer: { gap: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle, backgroundColor: colors.bg },

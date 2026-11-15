@@ -63,39 +63,6 @@ export function getChainOptionsFromScripts(
   };
 }
 
-export type ChainOptionId = keyof ChainOptions;
-
-export const isChainOptionId = (value: string): value is ChainOptionId =>
-  value === "name" ||
-  value === "description" ||
-  value === "gamemode" ||
-  value === "altRange" ||
-  value === "withTags" ||
-  value === "ignoreAlts" ||
-  value === "withRanks" ||
-  value === "withGkits";
-
-export function setChainOption(
-  options: ChainOptions,
-  id: ChainOptionId,
-  value: unknown,
-): ChainOptions {
-  switch (id) {
-    case "name":
-    case "description":
-    case "gamemode":
-      return typeof value === "string" ? { ...options, [id]: value } : options;
-    case "altRange":
-      return { ...options, altRange: altRange(value) };
-    case "withTags":
-    case "ignoreAlts":
-      return { ...options, [id]: stringList(value) };
-    case "withRanks":
-    case "withGkits":
-      return typeof value === "boolean" ? { ...options, [id]: value } : options;
-  }
-}
-
 export function chainSteps(chain: Chain, steps: ChainStep[]): Chain {
   return { ...chain, chains: steps.map(normalizeChainStep) };
 }
