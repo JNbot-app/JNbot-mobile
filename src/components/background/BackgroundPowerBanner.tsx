@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useBackgroundPowerSetup } from "../../background/BackgroundPowerSetup";
+import { getManufacturerPowerGuide } from "../../background/ManufacturerPowerGuide";
 import { NativeIcon } from "../NativeIcon";
 import { Button, IconButton, Txt } from "../ui";
 import { colors, font, radii, spacing } from "../../theme/theme";
@@ -11,7 +12,11 @@ type BannerCopy = {
   action: string;
 };
 
-function copyForState(state: ReturnType<typeof useBackgroundPowerSetup>["state"]): BannerCopy {
+function copyForState(
+  state: ReturnType<typeof useBackgroundPowerSetup>["state"],
+  manufacturer?: string,
+): BannerCopy {
+  const guide = getManufacturerPowerGuide(manufacturer);
   switch (state) {
     case "needs-standard-exemption":
       return {
@@ -21,15 +26,15 @@ function copyForState(state: ReturnType<typeof useBackgroundPowerSetup>["state"]
       };
     case "needs-oem-setup":
       return {
-        title: "Finish Vivo / iQOO background setup",
-        description: "In Background power control, choose “Don’t restrict background power usage” for JNbot.",
+        title: `Finish ${guide.name} background setup`,
+        description: guide.instruction,
         action: "Open power settings",
       };
     case "awaiting-oem-confirmation":
       return {
-        title: "Finish Vivo / iQOO background setup",
-        description: "After choosing “Don’t restrict background power usage” for JNbot, confirm it here.",
-        action: "I selected Don’t restrict",
+        title: `Finish ${guide.name} background setup`,
+        description: `${guide.instruction} Then confirm it here.`,
+        action: guide.confirmAction,
       };
     case "error":
       return {
@@ -50,6 +55,7 @@ export function BackgroundPowerBanner() {
   const {
     state,
     visible,
+    powerStatus,
     requestBackgroundAccess,
     confirmManufacturerSetup,
     dismissForCurrentRun,
@@ -65,7 +71,7 @@ export function BackgroundPowerBanner() {
   }, [confirmManufacturerSetup, requestBackgroundAccess, state]);
 
   if (!visible) return null;
-  const copy = copyForState(state);
+  const copy = copyForState(state, powerStatus?.manufacturer);
 
   return (
     <View style={[styles.banner, expanded && styles.bannerExpanded]}>
@@ -109,7 +115,7 @@ export function BackgroundPowerBanner() {
             {state === "awaiting-oem-confirmation" ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Open Vivo or iQOO power settings again"
+                accessibilityLabel="Open power settings again"
                 onPress={() => void requestBackgroundAccess()}
                 style={({ pressed }) => [styles.secondaryAction, pressed && styles.secondaryActionPressed]}
               >

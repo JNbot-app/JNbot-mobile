@@ -5,7 +5,7 @@ import { Divider, EmptyState, Txt } from "../ui";
 import type { Chain } from "../../store/types";
 import { chainPluginId } from "../../generated/client-contract/chains";
 import { formatDuration } from "../../generated/client-contract/cooldowns";
-import { colors, radii, spacing } from "../../theme/theme";
+import { colors, LIST_END_PADDING, radii, spacing } from "../../theme/theme";
 
 export function ChainList({
   chains,
@@ -68,8 +68,8 @@ export function ChainList({
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
-  emptyList: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING },
+  emptyList: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING },
   card: { minHeight: 76, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSubtle },
   cardFirst: { borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, borderCurve: "continuous" },
   cardLast: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: radii.lg, borderBottomRightRadius: radii.lg, borderCurve: "continuous" },

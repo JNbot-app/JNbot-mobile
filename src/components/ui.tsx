@@ -257,8 +257,8 @@ export function AddButton({
   accessibilityLabel: string;
 }) {
   return (
-    <IconButton bg={colors.primary} accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={onPress}>
-      <NativeIcon sf="plus" material="add" size={24} color={colors.primaryOn} />
+    <IconButton bg={colors.primarySoft} accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={onPress}>
+      <NativeIcon sf="plus" material="add" size={22} color={colors.primary} />
     </IconButton>
   );
 }
@@ -320,7 +320,7 @@ export function EmptyState({
       )}
       {onAction && actionLabel ? (
         <Pressable accessibilityRole="button" onPress={onAction} style={styles.emptyAction}>
-          <Txt variant="heading" style={{ color: colors.primary }}>{actionLabel}</Txt>
+          <Txt variant="heading" style={{ color: colors.textMuted }}>{actionLabel}</Txt>
         </Pressable>
       ) : null}
     </View>

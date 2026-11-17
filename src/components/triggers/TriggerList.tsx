@@ -5,7 +5,7 @@ import type { Trigger } from "../../features/triggers";
 import type { AltTag } from "../../store/types";
 import { useStore } from "../../store/store";
 import { Divider, EmptyState } from "../ui";
-import { colors, radii, spacing } from "../../theme/theme";
+import { colors, LIST_END_PADDING, radii, spacing } from "../../theme/theme";
 import { TriggerRow } from "./TriggerRow";
 import type { useTriggerEditor } from "./useTriggerEditor";
 
@@ -57,6 +57,6 @@ export function TriggerList({ editor }: { editor: ReturnType<typeof useTriggerEd
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
+  content: { paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING, gap: spacing.md },
   group: { overflow: "hidden", backgroundColor: colors.surface, borderRadius: radii.lg, borderCurve: "continuous" },
 });

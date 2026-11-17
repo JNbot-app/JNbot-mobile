@@ -6,7 +6,7 @@ import { Screen } from "../../../src/components/Screen";
 import { CooldownList } from "../../../src/components/automation/CooldownList";
 import { SearchField } from "../../../src/components/SearchField";
 import { NativeIcon } from "../../../src/components/NativeIcon";
-import { AddButton, EmptyState, IconButton, Txt } from "../../../src/components/ui";
+import { EmptyState, IconButton, Txt } from "../../../src/components/ui";
 import { AutomationItemCard } from "../../../src/components/automation/AutomationItemCard";
 import { AutomationTabs } from "../../../src/components/automation/AutomationTabs";
 import { useAutomationDrawer } from "../../../src/components/automation/AutomationDrawer";
@@ -19,7 +19,7 @@ import {
   useStore,
 } from "../../../src/store/store";
 import type { Cooldown, MacroInfo } from "../../../src/store/types";
-import { colors, radii, spacing } from "../../../src/theme/theme";
+import { colors, LIST_END_PADDING, radii, spacing } from "../../../src/theme/theme";
 import { BottomSheet } from '../../../src/components/BottomSheet';
 import { ChainList } from '../../../src/components/chains/ChainList';
 import { useClient, useConnection } from '../../../src/net/ConnectionProvider';
@@ -336,13 +336,14 @@ export default function Automation() {
 
   return (
     <Screen
+      tabBar
       title="Automation"
       subtitle={section === 'plugins' && folder !== '__all__' ? `${rows.length} in ${folder === '__none__' ? 'Unorganized' : folder}` : `${count} ${section}`}
-      right={
-        section === "chains" ? <AddButton accessibilityLabel="Create chain" onPress={() => void createChain()} />
-        : section === "plugins" ? <AddButton accessibilityLabel="Add plugin" onPress={() => setPluginMenuOpen(true)} />
-        : section === "cooldowns" ? <AddButton accessibilityLabel="Schedule script" disabled={!isProfileReady || !client || (!canUseScripts && !canUsePlugins) || !canUseAccounts} onPress={() => setCreatingSchedule(true)} />
-        : section === "triggers" ? <AddButton accessibilityLabel="Add trigger" disabled={!isProfileReady || !client} onPress={() => triggerEditor.open()} />
+      add={
+        section === "chains" ? { label: "Create chain", onPress: createChain }
+        : section === "plugins" ? { label: "Add plugin", onPress: () => setPluginMenuOpen(true) }
+        : section === "cooldowns" ? { label: "Schedule script", disabled: !isProfileReady || !client || !canUseAccounts, onPress: () => setCreatingSchedule(true) }
+        : section === "triggers" ? { label: "Add trigger", disabled: !isProfileReady || !client, onPress: () => triggerEditor.open() }
         : undefined
       }
     >
@@ -455,7 +456,7 @@ function SortMenuItem({ title, selected, onPress }: { title: string; selected: b
 const styles = StyleSheet.create({
   readyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success },
   listView: { flex: 1 },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING },
   search: { marginBottom: spacing.md },
   pluginMenu: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   pluginMenuTitle: { paddingHorizontal: spacing.sm, paddingBottom: spacing.md },

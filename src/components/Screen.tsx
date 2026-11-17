@@ -4,8 +4,8 @@ import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 import { ScreenSafeArea } from './ScreenSafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { colors, font, radii, spacing, useTheme } from '../theme/theme';
-import { IconButton, Txt } from './ui';
+import { colors, FAB_SIZE, font, radii, spacing, useTheme } from '../theme/theme';
+import { AddButton, IconButton, Txt } from './ui';
 import { ConnectionPill } from './ConnectionPill';
 import { selectCanUsePlugins, useStore } from '../store/store';
 import { ProfileIcon } from './ProfileIcon';
@@ -22,11 +22,14 @@ type MenuPath = '/(app)/profiles' | '/(app)/plugin-marketplace' | '/(app)/logs' 
 // Material 3 NavigationBar height; the system inset is added on top.
 const ANDROID_TAB_BAR_HEIGHT = 80;
 
+type ScreenAdd = { label: string; onPress: () => void; disabled?: boolean };
+
 export function Screen({
   title,
   subtitle,
   children,
   right,
+  add,
   back = false,
   onBack,
   beforeNavigate,
@@ -40,6 +43,8 @@ export function Screen({
   subtitle?: string;
   children: React.ReactNode;
   right?: React.ReactNode;
+  /** Primary create action: header button on iOS, floating action button on Android. */
+  add?: ScreenAdd;
   back?: boolean;
   onBack?: () => void;
   beforeNavigate?: (navigate: () => void) => void;
@@ -68,6 +73,7 @@ export function Screen({
         </View>
         <View style={styles.headerRight}>
           {right}
+          {add && Platform.OS !== 'android' ? <AddButton accessibilityLabel={add.label} disabled={add.disabled} onPress={add.onPress} /> : null}
           {menu ? (
             <HeaderOverflow
               profile={profile}
@@ -84,7 +90,26 @@ export function Screen({
         </View>
       </View>
       <View style={[styles.body, tabBar && Platform.OS === 'android' && { paddingBottom: ANDROID_TAB_BAR_HEIGHT + bottom }]}>{children}</View>
+      {add && Platform.OS === 'android' ? (
+        <Fab {...add} bottom={(tabBar ? ANDROID_TAB_BAR_HEIGHT : 0) + bottom + spacing.lg} />
+      ) : null}
     </ScreenSafeArea>
+  );
+}
+
+function Fab({ label, onPress, disabled, bottom }: ScreenAdd & { bottom: number }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      disabled={disabled}
+      onPress={onPress}
+      android_ripple={{ color: colors.primaryOn, foreground: true }}
+      style={[styles.fab, { bottom }, disabled && styles.fabDisabled]}
+    >
+      <NativeIcon sf="plus" material="add" size={24} color={colors.primaryOn} />
+    </Pressable>
   );
 }
 
@@ -178,4 +203,17 @@ const styles = StyleSheet.create({
   menuRow: { minHeight: process.env.EXPO_OS === 'android' ? 60 : 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radii.md, borderCurve: 'continuous' },
   menuIcon: { width: 34, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1 },
+  fab: {
+    position: 'absolute',
+    right: spacing.lg,
+    width: FAB_SIZE,
+    height: FAB_SIZE,
+    borderRadius: radii.lg,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    elevation: 6,
+  },
+  fabDisabled: { opacity: 0.38 },
 });

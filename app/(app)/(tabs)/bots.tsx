@@ -27,7 +27,7 @@ import {
   useStore,
 } from "../../../src/store/store";
 import { useMonetization } from "../../../src/monetization/MonetizationProvider";
-import { colors, radii, spacing } from "../../../src/theme/theme";
+import { colors, LIST_END_PADDING, radii, spacing } from "../../../src/theme/theme";
 import { ActiveBotDrawer } from "../../../src/components/dashboard/ActiveBotDrawer";
 import { ActiveScriptDrawer } from "../../../src/components/dashboard/ActiveScriptDrawer";
 import type { ActiveBot, ActiveScript } from "../../../src/store/types";
@@ -131,13 +131,10 @@ export default function Bots() {
 
   return (
     <Screen
+      tabBar
       title="Bots"
       subtitle={`${activeBots.length} bot${activeBots.length === 1 ? '' : 's'} in this profile`}
-      right={
-        canJoin && profileReady ? (
-          <Button title="Join bot" small onPress={() => setShowJoin(true)} />
-        ) : undefined
-      }
+      add={canJoin && profileReady ? { label: "Join bot", onPress: () => setShowJoin(true) } : undefined}
     >
       <SearchField value={query} onChangeText={setQuery} placeholder="Search bots" style={styles.search} />
       <FlatList
@@ -181,6 +178,8 @@ export default function Bots() {
             }
             title={query ? "No matching bots" : "No bots yet"}
             subtitle={query ? "Try a different search." : "Join with an account to see it here."}
+            actionLabel={!query && canJoin && profileReady ? "Join bot" : undefined}
+            onAction={() => setShowJoin(true)}
           />
         }
       />
@@ -272,7 +271,7 @@ export default function Bots() {
 const styles = StyleSheet.create({
   swipeCard: { borderRadius: radii.lg, borderCurve: "continuous", overflow: "hidden" },
   search: { marginHorizontal: spacing.lg },
-  list: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  list: { padding: spacing.lg, paddingBottom: LIST_END_PADDING },
   sheet: {
     flex: 1,
     padding: spacing.lg,

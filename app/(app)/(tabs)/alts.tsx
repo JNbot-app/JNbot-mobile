@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Screen } from '../../../src/components/Screen';
-import { AddButton, Button, EmptyState, IconButton, StatusDot, Txt } from '../../../src/components/ui';
+import { Button, EmptyState, IconButton, StatusDot, Txt } from '../../../src/components/ui';
 import { MCAvatar } from '../../../src/components/MCAvatar';
 import { SearchField } from '../../../src/components/SearchField';
 import { NativeIcon } from '../../../src/components/NativeIcon';
@@ -113,16 +113,15 @@ export default function Alts() {
 
   return (
     <Screen
+      tabBar
       title="Accounts"
       subtitle={`${alts.length} Minecraft account${alts.length === 1 ? '' : 's'}`}
       right={canManage ? (
-        <>
-          <IconButton accessibilityLabel="Import accounts" bg="transparent" onPress={() => setImportOpen(true)}>
-            <NativeIcon sf="square.and.arrow.down" material="download" size={21} color={colors.text} />
-          </IconButton>
-          <AddButton accessibilityLabel="Add account" onPress={() => router.push('/(app)/alt/editor')} />
-        </>
+        <IconButton accessibilityLabel="Import accounts" bg="transparent" onPress={() => setImportOpen(true)}>
+          <NativeIcon sf="square.and.arrow.down" material="download" size={21} color={colors.text} />
+        </IconButton>
       ) : undefined}
+      add={canManage ? { label: 'Add account', onPress: () => router.push('/(app)/alt/editor') } : undefined}
     >
       <FlatList
         contentInsetAdjustmentBehavior="automatic"

@@ -178,8 +178,7 @@ class JNbotBackgroundModule(private val reactContext: ReactApplicationContext) :
     }
 
     private fun buildBackgroundPowerStatus(): WritableMap {
-        val manufacturer = Build.MANUFACTURER.orEmpty().trim().lowercase(Locale.US)
-        val isVivoFamily = manufacturer.contains("vivo") || manufacturer.contains("iqoo")
+        val manufacturer = manufacturer()
         val powerManager = reactContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val isIgnored = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             powerManager?.isIgnoringBatteryOptimizations(reactContext.packageName) ?: false
@@ -195,14 +194,22 @@ class JNbotBackgroundModule(private val reactContext: ReactApplicationContext) :
             putBoolean("isBatteryOptimizationIgnored", isIgnored)
             putString("manufacturer", manufacturer)
             putString("model", Build.MODEL.orEmpty())
-            putBoolean("requiresManufacturerSetup", isVivoFamily)
+            putBoolean("requiresManufacturerSetup", isVivoFamily(manufacturer) || isXiaomiFamily(manufacturer))
             putBoolean("hasManufacturerSettingsRoute", hasRoute)
         }
     }
 
+    private fun manufacturer(): String = Build.MANUFACTURER.orEmpty().trim().lowercase(Locale.US)
+
+    private fun isVivoFamily(manufacturer: String): Boolean =
+        manufacturer.contains("vivo") || manufacturer.contains("iqoo")
+
+    // Xiaomi keeps Autostart and Battery saver on the app info page, reached via the app-details fallback.
+    private fun isXiaomiFamily(manufacturer: String): Boolean =
+        manufacturer.contains("xiaomi") || manufacturer.contains("redmi") || manufacturer.contains("poco")
+
     private fun manufacturerSettingsTargets(): List<ManufacturerSettingsTarget> {
-        val manufacturer = Build.MANUFACTURER.orEmpty().lowercase(Locale.US)
-        if (!manufacturer.contains("vivo") && !manufacturer.contains("iqoo")) {
+        if (!isVivoFamily(manufacturer())) {
             return emptyList()
         }
         return listOf(

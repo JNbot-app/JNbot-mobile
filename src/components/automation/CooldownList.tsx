@@ -15,7 +15,7 @@ import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useClient } from "../../net/ConnectionProvider";
 import { selectProfileReady, useStore } from "../../store/store";
 import type { Cooldown } from "../../store/types";
-import { colors, font, radii, spacing } from "../../theme/theme";
+import { colors, font, LIST_END_PADDING, radii, spacing } from "../../theme/theme";
 
 function remainingLabel(ms: number) {
   if (ms <= 0) return "Ready";
@@ -250,7 +250,7 @@ function CooldownOverrides({ pluginId, values, onChange }: {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md
+    paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING, gap: spacing.md
   },
   emptyWrap: { flexGrow: 1, justifyContent: "center", padding: spacing.lg },
   intro: { paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },

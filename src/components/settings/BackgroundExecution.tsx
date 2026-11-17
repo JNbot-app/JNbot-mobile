@@ -6,6 +6,7 @@ import { SettingsToggle } from "./SettingsFields";
 import { SettingsGroup } from "./SettingsGroup";
 import { colors, spacing } from "../../theme/theme";
 import {
+  getManufacturerPowerGuide,
   loadBackgroundKeepAlivePreference,
   saveBackgroundKeepAlivePreference,
   useBackgroundPowerSetup,
@@ -22,6 +23,7 @@ export function BackgroundExecution() {
 
   if (Platform.OS !== "android") return null;
   const exempt = powerStatus?.isBatteryOptimizationIgnored;
+  const guide = getManufacturerPowerGuide(powerStatus?.manufacturer);
   return (
     <SettingsGroup
       title="Background"
@@ -55,15 +57,13 @@ export function BackgroundExecution() {
       {powerStatus?.requiresManufacturerSetup ? (
         <View style={styles.row}>
           <View style={styles.grow}>
-            <Txt variant="body">Vivo / iQOO background power</Txt>
+            <Txt variant="body">{guide.name} background power</Txt>
             <Txt variant="faint">
               {!exempt
                 ? "First exempt JNbot from battery optimization"
-                : state === "awaiting-oem-confirmation"
-                  ? "Choose “Don’t restrict background power usage”, then confirm"
-                  : state === "complete"
-                    ? "You confirmed “Don’t restrict background power usage”"
-                    : "Choose “Don’t restrict background power usage” for JNbot"}
+                : state === "complete"
+                  ? guide.done
+                  : guide.instruction}
             </Txt>
           </View>
           {state === "awaiting-oem-confirmation" ? (
