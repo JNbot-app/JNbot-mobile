@@ -22,6 +22,7 @@ describe('BotDetailChrome', () => {
     expect(BOT_DETAIL_TABS.map((item) => item.label)).toEqual([
       'Info',
       'Chat',
+      'Activity',
       'Inventory',
       'Actions',
       'Move',
@@ -31,6 +32,7 @@ describe('BotDetailChrome', () => {
     expect(BOT_DETAIL_TABS.map((item) => item.id)).toEqual([
       'info',
       'chat',
+      'activity',
       'inventory',
       'actions',
       'movement',

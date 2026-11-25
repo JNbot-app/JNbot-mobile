@@ -5,6 +5,7 @@ import { SettingsGroup, NavRow } from '../settings/SettingsGroup';
 import { SettingsField as Field } from '../settings/SettingsFields';
 import { InlineError, PickerRow } from '../settings/SettingsPages';
 import type { OptionSection } from '../../features/plugins/optionSchema';
+import { PLUGIN_DESCRIPTION_MAX, PLUGIN_NAME_MAX } from '../../features/plugins/newPlugin';
 import type { MacroScriptType } from '../../store/types';
 import { colors, radii } from '../../theme/theme';
 
@@ -56,8 +57,8 @@ export function PluginInfoForm({
       ) : null}
       <InlineError message={error} />
       <SettingsGroup title="General">
-        <Field label="Name" value={draft.name} maxLength={32} placeholder="Plugin name" onChangeText={(name) => onChange({ name })} />
-        <Field label="Description" multiline value={draft.description} maxLength={100} placeholder="What does this plugin do?" onChangeText={(description) => onChange({ description })} />
+        <Field label="Name" value={draft.name} maxLength={PLUGIN_NAME_MAX} placeholder="Plugin name" onChangeText={(name) => onChange({ name })} />
+        <Field label="Description" multiline value={draft.description} maxLength={PLUGIN_DESCRIPTION_MAX} placeholder="What does this plugin do?" onChangeText={(description) => onChange({ description })} />
         <PickerRow label="Type" title="Plugin type" options={types} value={draft.scriptType} onChange={(value) => onChange({ scriptType: value as MacroScriptType })} />
       </SettingsGroup>
       <SettingsGroup title="Contents">

@@ -8,8 +8,11 @@ import type { MacroInfo } from '../../store/types';
 import { ProfileLabel } from './ProfileFormControls';
 import { setGamemodes } from './profileDraft';
 import { spacing } from '../../theme/theme';
+import type { ServerDetection } from '../../generated/client-contract/serverDetection';
+import { ServerGamemodeFinder } from './ServerGamemodeFinder';
 
-export function ProfileGamemodesEditor({ value, plugins, onChange }: { value: ProfileCreationAdvanced; plugins: MacroInfo[]; onChange: (next: ProfileCreationAdvanced) => void }) {
+type Props = { value: ProfileCreationAdvanced; plugins: MacroInfo[]; onChange: (next: ProfileCreationAdvanced) => void; host: string; port: number; onDetected: (detection: ServerDetection, names: string[]) => void };
+export function ProfileGamemodesEditor({ value, plugins, onChange, host, port, onDetected }: Props) {
   const modes = value.gamemodes ?? [];
   const [selected, setSelected] = useState(modes[0] ?? '');
   const active = modes.includes(selected) ? selected : modes[0];
@@ -18,6 +21,7 @@ export function ProfileGamemodesEditor({ value, plugins, onChange }: { value: Pr
     if (active) onChange({ ...value, joinBehaviours: { ...value.joinBehaviours, [active.toLowerCase()]: next } });
   };
   return <View style={styles.form}>
+    <ServerGamemodeFinder host={host} port={port} onApply={onDetected} />
     <ProfileLabel label="Gamemodes"><PickerField title="Gamemodes" options={options} value={modes} multiple freeSolo clearable placeholder="Add gamemodes" onChange={(next) => onChange(setGamemodes(value, Array.isArray(next) ? next.map(String) : []))} /></ProfileLabel>
     {!modes.length ? <Txt variant="muted">Optional. Add a gamemode to configure joining and kits.</Txt> : <>
       <ProfileLabel label="Default gamemode"><PickerField title="Default gamemode" options={options} value={value.defaultGamemode ?? active} onChange={(next) => onChange({ ...value, defaultGamemode: String(next) })} /></ProfileLabel>

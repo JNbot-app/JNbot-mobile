@@ -4,11 +4,13 @@ import { useConnection } from "../../src/net/ConnectionProvider";
 import { useStore } from "../../src/store/store";
 import { colors, useTheme } from "../../src/theme/theme";
 import { RemoteReconnectScreen } from "../../src/components/RemoteReconnectScreen";
+import { useMcpSync } from "../../src/hooks/useMcp";
 
 const REMOTE_RECOVERY_DELAY_MS = 5_000;
 
 export default function AppLayout() {
   useTheme();
+  useMcpSync();
   const { ready, hasTarget, mode, status, target } = useConnection();
   const router = useRouter();
   const activeProfileKey = useStore((state) => state.activeProfileKey);
@@ -50,6 +52,7 @@ export default function AppLayout() {
         <Stack.Screen name="profiles" options={{ gestureEnabled: Boolean(activeProfileKey) }} />
         <Stack.Screen name="plugin-marketplace" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="ai" />
         <Stack.Screen name="info" />
         <Stack.Screen name="shop" />
         <Stack.Screen name="logs" />

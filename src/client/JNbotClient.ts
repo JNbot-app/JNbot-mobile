@@ -3,6 +3,7 @@ import { AppState, type AppStateStatus, type NativeEventSubscription } from "rea
 import type { ActiveBot, AltWithData, MacroInfo, ScriptActionInfo } from "../store/types";
 import { chainPluginId } from "../generated/client-contract/chains";
 import type { LlmGenerateInput, LlmStreamMessage } from "../generated/client-contract/llm";
+import type { McpActivitySnapshot } from "../generated/client-contract/mcp";
 import { actions, get, selectProfileReady } from "../store/store";
 import type { JNbotRuntime, NewPluginInput } from "../runtime/JNbotRuntime";
 import type {
@@ -32,6 +33,18 @@ import { isRecordingDocument } from "../features/plugins/recording";
 import { convertImportEntryToAlt } from "../features/alts/importParsers";
 import { accountAuthenticationError, isOnlineMode } from "../features/serverAuthentication";
 import { normalizePluginRunDescriptor } from "../features/plugins/descriptor";
+
+type McpAction =
+  | "MCP_STATUS"
+  | "MCP_ENABLE"
+  | "MCP_DISABLE"
+  | "MCP_PAIR_CLIENT"
+  | "MCP_UPDATE_CLIENT"
+  | "MCP_ROTATE_TOKEN"
+  | "MCP_TEST_CLIENT"
+  | "MCP_REMOVE_CLIENT"
+  | "MCP_DECIDE_APPROVAL"
+  | "MCP_CLEAR_AUDIT";
 
 type BotSubscriptionRecord = {
   bot: ActiveBot;
@@ -76,12 +89,22 @@ export class JNbotClient {
 
   /** Optional AI features, served by the desktop's AI provider. */
   llm<T = unknown>(event: "LLM_STATUS" | "LLM_EXPLAIN_ERROR" | "LLM_CANCEL" | "LLM_SET_CONFIG" | "LLM_TEST" | "LLM_MODELS" | "LLM_WRITE_PLUGIN" | "LLM_ASK_SHARE", data?: unknown): Promise<T> {
-    return this.runtime.llmAction<T>(event, data);
+    return this.runtime.clientAction<T>(event, data);
   }
 
   /** Live progress of AI requests made with a `streamId`. */
   onLlmStream(listener: (message: LlmStreamMessage) => void) {
     return this.runtime.subscribeLlmStream(listener);
+  }
+
+  /** AI access (MCP): the same `MCP_*` backend events as the desktop's AI Assistants page. */
+  mcp<T = unknown>(event: McpAction, data?: unknown): Promise<T> {
+    return this.runtime.clientAction<T>(event, data);
+  }
+
+  /** Live AI access state, pushed whenever a client, approval or operation changes. */
+  onMcpActivity(listener: (snapshot: McpActivitySnapshot) => void) {
+    return this.runtime.subscribeClients("MCP_ACTIVITY", listener);
   }
 
   /** "Describe it" for this client's own profile. */

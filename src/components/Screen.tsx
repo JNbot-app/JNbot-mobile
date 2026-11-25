@@ -7,7 +7,8 @@ import { useRouter } from 'expo-router';
 import { colors, FAB_SIZE, font, radii, spacing, useTheme } from '../theme/theme';
 import { AddButton, IconButton, Txt } from './ui';
 import { ConnectionPill } from './ConnectionPill';
-import { selectCanUsePlugins, useStore } from '../store/store';
+import { selectCanManageAccess, selectCanUsePlugins, useStore } from '../store/store';
+import { usePendingMcpApprovals } from '../hooks/useMcp';
 import { ProfileIcon } from './ProfileIcon';
 import { useFeedback } from './AppFeedback';
 import { useSafeBack } from '../hooks/useSafeBack';
@@ -17,7 +18,7 @@ import { JNbotLogo } from './JNbotLogo';
 import { ScreenBackground } from './ScreenBackground';
 import { DropboxStorageIndicator } from './DropboxStorageIndicator';
 
-type MenuPath = '/(app)/profiles' | '/(app)/plugin-marketplace' | '/(app)/logs' | '/(app)/settings' | '/(app)/shop' | '/(app)/info';
+type MenuPath = '/(app)/profiles' | '/(app)/plugin-marketplace' | '/(app)/ai' | '/(app)/logs' | '/(app)/settings' | '/(app)/shop' | '/(app)/info';
 
 // Material 3 NavigationBar height; the system inset is added on top.
 const ANDROID_TAB_BAR_HEIGHT = 80;
@@ -137,6 +138,8 @@ function HeaderOverflow({
 }) {
   const [open, setOpen] = useState(false);
   const canUsePlugins = useStore(selectCanUsePlugins);
+  const canManageAccess = useStore(selectCanManageAccess);
+  const pendingApprovals = usePendingMcpApprovals();
   const navigate = (path: MenuPath) => {
     setOpen(false);
     onNavigate(path);
@@ -154,6 +157,7 @@ function HeaderOverflow({
       ) : null}
       <IconButton accessibilityLabel="Open account and settings" bg="transparent" onPress={() => setOpen(true)}>
         <ProfileIcon uri={profile?.icon} color={profile?.color ?? colors.primary} size={30} radius={9} />
+        {pendingApprovals ? <View style={styles.unreadDot} /> : null}
       </IconButton>
       <BottomSheet visible={open} onClose={() => setOpen(false)} accessibilityLabel="Page menu">
         <View style={styles.menu}>
@@ -169,6 +173,14 @@ function HeaderOverflow({
             onPress={() => navigate('/(app)/profiles')}
           />
           {canUsePlugins ? <MenuRow icon={<NativeIcon sf="storefront" material="storefront" size={21} color={colors.text} />} title="Marketplace" subtitle="Install plugins, profiles, chains and more" onPress={() => navigate('/(app)/plugin-marketplace')} /> : null}
+          {canManageAccess ? (
+            <MenuRow
+              icon={<NativeIcon sf="sparkles" material="auto-awesome" size={21} color={pendingApprovals ? colors.primary : colors.text} />}
+              title="AI Assistants"
+              subtitle={pendingApprovals ? `${pendingApprovals} waiting for your approval` : 'Let Claude or ChatGPT run your bots'}
+              onPress={() => navigate('/(app)/ai')}
+            />
+          ) : null}
           <MenuRow icon={<NativeIcon sf="terminal" material="terminal" size={21} color={colors.text} />} title="Console logs" subtitle="Search and filter runtime output" onPress={() => navigate('/(app)/logs')} />
           {Platform.OS === 'android' ? <MenuRow icon={<NativeIcon sf="bag" material="shopping-bag" size={21} color={colors.text} />} title="Shop" subtitle="Remove ads and restore purchases" onPress={() => navigate('/(app)/shop')} /> : null}
           <MenuRow icon={<NativeIcon sf="gearshape" material="settings" size={21} color={colors.text} />} title="Settings" subtitle="Runtime, server, proxy, and app" onPress={() => navigate('/(app)/settings')} />

@@ -1,4 +1,5 @@
 import type { LlmStreamMessage } from "../generated/client-contract/llm";
+import type { DetectServerInput, ServerDetection } from "../generated/client-contract/serverDetection";
 import type { ActiveBot, AltWithData, MacroInfo } from "../store/types";
 import type { PluginMetadata } from "../features/plugins/folders";
 import type { Address } from "../generated/client-contract/messaging/Address";
@@ -71,6 +72,8 @@ export interface JNbotRuntime {
   createProfile(input: CreateProfileInput): Promise<CreateProfileResult>;
   /** Pings a Minecraft server from the phone runtime; null where profiles can't be created. */
   serverStatus(host: string, port: number): Promise<ServerStatus | null>;
+  /** A bot joins the server and reports its gamemodes; only where profiles can be created. */
+  detectServer(input: DetectServerInput): Promise<ServerDetection>;
   deleteProfile(profileKey: string): Promise<DeleteProfileResult>;
   importSyncedProfiles(
     packages: SyncedProfilePackage[],
@@ -85,8 +88,10 @@ export interface JNbotRuntime {
   ): Promise<T>;
   /** Calls a backend `ipcMain` handle (the desktop renderer's `ipcRenderer.invoke`). */
   invoke<T = unknown>(channel: string, data?: unknown): Promise<T>;
-  /** An optional-AI request (`LLM_*`) (served by the phone's own backend or the connected desktop). */
-  llmAction<T = unknown>(event: string, data?: unknown): Promise<T>;
+  /** A backend client action such as `LLM_*` or `MCP_*` (served by the phone's own backend or the connected desktop). */
+  clientAction<T = unknown>(event: string, data?: unknown): Promise<T>;
+  /** Events the backend publishes to every client allowed to receive them, e.g. `MCP_ACTIVITY`. */
+  subscribeClients<T = unknown>(event: string, listener: (data: T) => void): RuntimeUnsubscribe;
   /** Live progress of AI requests this client made with a `streamId`. */
   subscribeLlmStream(listener: (message: LlmStreamMessage) => void): RuntimeUnsubscribe;
   getInstalledPlugins(): Promise<MacroInfo[]>;

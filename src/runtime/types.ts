@@ -235,7 +235,8 @@ export type BotEvent =
   | "movement"
   | "force-move"
   | "map-entities"
-  | "triggers";
+  | "triggers"
+  | "activity";
 export type BotMessage = { address: Address; bot: ActiveBot };
 
 export type RuntimeEvents = {

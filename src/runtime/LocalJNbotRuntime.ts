@@ -10,10 +10,11 @@ import type {
   EndpointTransport,
   TransportFrame,
 } from "../generated/client-contract/messaging/Transport";
+import type { DetectServerInput, ServerDetection } from "../generated/client-contract/serverDetection";
 import { type JNbotRuntime, type NewPluginInput, type RuntimeUnsubscribe, type ServerStatus, type ShareAction } from "./JNbotRuntime";
 import * as Sentry from "@sentry/react-native";
 import { EmbeddedNodeBridge } from "./EmbeddedNodeBridge";
-import { importPortablePlugins, previewPluginImports, requestShareAction, savePluginCode, savePluginInfo } from "./backendActions";
+import { importPortablePlugins, previewPluginImports, requestShareAction, savePluginCode, savePluginInfo, subscribeClients } from "./backendActions";
 import type {
   CreateProfileInput,
   CreateProfileResult,
@@ -317,6 +318,15 @@ export class LocalJNbotRuntime implements JNbotRuntime {
       { event: "PING_MINECRAFT_SERVER", data: { host, port } },
     );
   }
+  detectServer(input: DetectServerInput) {
+    // The bot needs up to a minute to join and look around.
+    return this.requireMessenger().request<ServerDetection>(
+      "client:action",
+      BACKEND,
+      { event: "DETECT_SERVER", data: input },
+      { timeoutMs: 90_000 },
+    );
+  }
   deleteProfile(profileKey: string) {
     return this.requireMessenger().request<DeleteProfileResult>(
       "client:action",
@@ -410,8 +420,11 @@ export class LocalJNbotRuntime implements JNbotRuntime {
     if (!this.messenger || this.address === null) return () => {};
     return this.messenger.sub(LLM_STREAM_EVENT, this.address, (data) => listener(data as LlmStreamMessage));
   }
-  llmAction<T = unknown>(event: string, data?: unknown): Promise<T> {
+  clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request<T>("client:action", BACKEND, { event, data }, llmRequestOptions(event));
+  }
+  subscribeClients<T = unknown>(event: string, listener: (data: T) => void) {
+    return subscribeClients(this.messenger, event, listener);
   }
   invoke<T = unknown>(channel: string, data?: unknown) {
     return this.requireMessenger().request<T>("client:invoke", BACKEND, { channel, data });

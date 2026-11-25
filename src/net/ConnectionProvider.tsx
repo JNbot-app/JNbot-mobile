@@ -1,3 +1,4 @@
+import type { DetectServerInput, ServerDetection } from "../generated/client-contract/serverDetection";
 import React, {
   createContext,
   useCallback,
@@ -76,6 +77,7 @@ type ConnectionContextValue = {
   switchToPhone: () => Promise<void>;
   createProfile: (input: CreateProfileInput) => Promise<void>;
   serverStatus: (host: string, port: number) => Promise<ServerStatus | null>;
+  detectServer: (input: DetectServerInput) => Promise<ServerDetection>;
   deleteProfile: (profileKey: string) => Promise<void>;
   previewPortablePlugins: (
     packages: (PortablePluginPackage | string)[],
@@ -392,6 +394,11 @@ export function ConnectionProvider({
     [],
   );
 
+  const detectServer = useCallback(async (input: DetectServerInput) => {
+    if (!runtimeRef.current) throw new Error("The local runtime is not ready yet.");
+    return runtimeRef.current.detectServer(input);
+  }, []);
+
   const deleteProfile = useCallback(
     async (profileKey: string) => {
       if (modeRef.current !== "local")
@@ -604,6 +611,7 @@ export function ConnectionProvider({
       switchToPhone,
       createProfile,
       serverStatus,
+      detectServer,
       deleteProfile,
       previewPortablePlugins,
       importPortablePlugins,
@@ -630,6 +638,7 @@ export function ConnectionProvider({
       switchToPhone,
       createProfile,
       serverStatus,
+      detectServer,
       deleteProfile,
       previewPortablePlugins,
       importPortablePlugins,

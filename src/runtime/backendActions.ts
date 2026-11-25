@@ -20,6 +20,11 @@ export async function requestShareAction<T>(messenger: Messenger, event: ShareAc
   return (result?.status === "success" && "data" in result ? result.data : result) as T;
 }
 
+export function subscribeClients<T>(messenger: Messenger | null, event: string, listener: (data: T) => void): () => void {
+  if (!messenger) return () => {};
+  return messenger.sub(event, { broadcast: "clients" }, (data) => listener(data as T));
+}
+
 export function previewPluginImports(
   messenger: Messenger,
   packages: (PortablePluginPackage | string)[],

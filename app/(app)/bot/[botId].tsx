@@ -25,6 +25,7 @@ import { MinecraftInventory } from "../../../src/components/bot/MinecraftInvento
 import { BotWorldMap } from "../../../src/components/bot/BotWorldMap";
 import { BotTriggers } from "../../../src/components/bot/BotTriggers";
 import { BotMovement } from "../../../src/components/bot/BotMovement";
+import { BotActivity } from "../../../src/components/bot/BotActivity";
 import { MouseControls } from "../../../src/components/bot/MouseControls";
 import {
   BOT_DETAIL_TABS,
@@ -179,7 +180,7 @@ export default function BotDetail() {
   }, [bot, connectionState, router]);
   useEffect(() => {
     if (!client || !bot || !connected) return;
-    if (tab === "map" || tab === "triggers" || tab === "actions") return;
+    if (tab === "map" || tab === "triggers" || tab === "actions" || tab === "activity") return;
     const event =
       tab === "chat"
         ? "chat"
@@ -327,6 +328,9 @@ export default function BotDetail() {
             ) : null}
             {tab === "map" && client ? (
               <BotWorldMap bot={bot} client={client} disabled={!connected} />
+            ) : null}
+            {tab === "activity" && client ? (
+              <BotActivity bot={bot} client={client} />
             ) : null}
             {tab === "triggers" && client ? (
               <BotTriggers

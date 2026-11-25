@@ -1,3 +1,4 @@
+import type { ServerDetection } from "../generated/client-contract/serverDetection";
 import { io, type Socket } from "socket.io-client";
 import type { RTCPeerConnection, RTCIceCandidate } from "react-native-webrtc";
 import type { ActiveBot, AltWithData, MacroInfo, Stats } from "../store/types";
@@ -13,7 +14,7 @@ import type {
   TransportFrame,
 } from "../generated/client-contract/messaging/Transport";
 import type { JNbotRuntime, NewPluginInput, ServerStatus, ShareAction } from "./JNbotRuntime";
-import { importPortablePlugins, previewPluginImports, requestShareAction, savePluginCode, savePluginInfo } from "./backendActions";
+import { importPortablePlugins, previewPluginImports, requestShareAction, savePluginCode, savePluginInfo, subscribeClients } from "./backendActions";
 import {
   REMOTE_PROTOCOL_VERSION,
   type PairingCredentials,
@@ -352,6 +353,12 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
     return null;
   }
 
+  async detectServer(): Promise<ServerDetection> {
+    throw new Error(
+      "Create profiles on this phone, not through a paired desktop connection.",
+    );
+  }
+
   async deleteProfile(_profileKey: string): Promise<DeleteProfileResult> {
     throw new Error("Profiles can only be removed on this phone.");
   }
@@ -437,8 +444,11 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
     );
   }
 
-  llmAction<T = unknown>(event: string, data?: unknown): Promise<T> {
+  clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request<T>("client:action", BACKEND, { event, data }, llmRequestOptions(event));
+  }
+  subscribeClients<T = unknown>(event: string, listener: (data: T) => void) {
+    return subscribeClients(this.messenger, event, listener);
   }
   invoke<T = unknown>(channel: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request("client:invoke", BACKEND, { channel, data });
