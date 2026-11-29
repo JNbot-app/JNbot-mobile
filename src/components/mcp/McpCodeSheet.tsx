@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { List } from "../List";
 import { highlightLines } from "../../features/plugins/code/highlight";
 import { codeTextStyle, tokenColor } from "../pluginEditor/codeTheme";
 import { Txt } from "../ui";
@@ -45,7 +46,7 @@ export function McpCodeSheet({ review, onClose }: { review?: CodeReview; onClose
   return (
     <McpSheet visible={Boolean(review)} title={review?.title} onClose={onClose}>
         <ScrollView horizontal contentContainerStyle={{ width }}>
-          <FlatList
+          <List
             data={lines}
             keyExtractor={(line) => line.key}
             initialNumToRender={40}

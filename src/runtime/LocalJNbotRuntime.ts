@@ -420,6 +420,10 @@ export class LocalJNbotRuntime implements JNbotRuntime {
     if (!this.messenger || this.address === null) return () => {};
     return this.messenger.sub(LLM_STREAM_EVENT, this.address, (data) => listener(data as LlmStreamMessage));
   }
+  subscribeDirect<T = unknown>(event: string, listener: (data: T) => void) {
+    if (!this.messenger || this.address === null) return () => {};
+    return this.messenger.sub(event, this.address, (data) => listener(data as T));
+  }
   clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request<T>("client:action", BACKEND, { event, data }, llmRequestOptions(event));
   }

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { List } from '../../src/components/List';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '../../src/components/Screen';
 import { SearchField } from '../../src/components/SearchField';
@@ -129,7 +130,7 @@ export default function MarketplaceScreen() {
 
   return (
     <Screen title="Marketplace" back>
-      <FlatList<ShareKind | MarketEntry>
+      <List<ShareKind | MarketEntry>
         data={rows}
         keyExtractor={(row) => (typeof row === 'string' ? row : row.id)}
         contentContainerStyle={styles.list}

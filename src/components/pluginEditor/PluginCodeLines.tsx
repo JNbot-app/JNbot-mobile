@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { List } from '../List';
 import { highlightLines } from '../../features/plugins/code/highlight';
 import { colors, radii, spacing } from '../../theme/theme';
 import { codeTextStyle, tokenColor } from './codeTheme';
@@ -29,7 +30,7 @@ export function PluginCodeLines({ code, language }: { code: string; language: 'j
         style={styles.search}
       />
       <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ width: codeWidth }}>
-        <FlatList
+        <List
           style={styles.lines}
           data={visible}
           keyExtractor={(line) => String(line.number)}

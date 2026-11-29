@@ -1,7 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  FlatList,
   KeyboardAvoidingView,
   ListRenderItem,
   Modal,
@@ -11,6 +10,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { List } from '../../../src/components/List';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -123,7 +123,7 @@ export default function Alts() {
       ) : undefined}
       add={canManage ? { label: 'Add account', onPress: () => router.push('/(app)/alt/editor') } : undefined}
     >
-      <FlatList
+      <List
         contentInsetAdjustmentBehavior="automatic"
         data={list}
         keyExtractor={(a) => a.username}

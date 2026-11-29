@@ -25,7 +25,6 @@ import type {
   SettingsPatch,
 } from "../generated/client-contract/mobileClientContract";
 import type { Address } from "../generated/client-contract/messaging/Address";
-import type { ProfileUiRunResponse } from "../features/profileUi";
 
 import type { ImportEntry } from "../features/alts/importTypes";
 import type { PluginMetadata } from "../features/plugins/folders";
@@ -396,12 +395,14 @@ export class JNbotClient {
     return alts;
   }
 
-  /** Runs the active profile's Profile UI plugin for `username`. */
-  runProfileUi(username: string) {
-    return this.runtime.invoke<ProfileUiRunResponse>("profile-ui-run", {
-      server: get().activeProfileKey,
-      username,
-    });
+  /** Profile UI extensions: `UI_EXT_SURFACES`, `UI_EXT_MOUNT`, `UI_EXT_UNMOUNT`, `UI_EXT_EVENT`. */
+  uiExtension<T = unknown>(event: "UI_EXT_SURFACES" | "UI_EXT_MOUNT" | "UI_EXT_UNMOUNT" | "UI_EXT_EVENT", data: unknown): Promise<T> {
+    return this.runtime.clientAction<T>(event, data);
+  }
+
+  /** Renders and requests the backend sends to this device's mounted Profile UI views. */
+  onUiExtension<T = unknown>(event: string, listener: (data: T) => void) {
+    return this.runtime.subscribeDirect<T>(event, listener);
   }
 
   getAltsForProfile(profileKey: string) {

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -10,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { List } from './List';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge, Button, Txt } from './ui';
@@ -251,7 +251,7 @@ export function PickerModal({
               </ScrollView>
             </View>
           ) : null}
-          <FlatList
+          <List
             data={filtered}
             keyExtractor={(item) => String(item.value)}
             keyboardShouldPersistTaps="handled"

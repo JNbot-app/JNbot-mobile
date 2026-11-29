@@ -21,6 +21,8 @@ import {
   Txt,
 } from "../../../src/components/ui";
 import { ChatMessage, ChatPartSheet, useChatClickHandler } from "../../../src/components/bot/ChatMessage";
+import { ExtensionSurface } from "../../../src/components/uiExtension/ExtensionSurface";
+import { useExtensionSurfaces } from "../../../src/hooks/useExtensionSurfaces";
 import { MinecraftInventory } from "../../../src/components/bot/MinecraftInventory";
 import { BotWorldMap } from "../../../src/components/bot/BotWorldMap";
 import { BotTriggers } from "../../../src/components/bot/BotTriggers";
@@ -110,6 +112,13 @@ export default function BotDetail() {
       setTab(initialTab);
     }
   }, [initialTab]);
+  const extension = useExtensionSurfaces();
+  const extensionTabs = useMemo(() => {
+    if (!extension.surfaces?.includes("bot")) return [];
+    const data = jndata?.data?.[profileKey ?? ""];
+    return [{ id: "profile" as const, label: data?.shortName || data?.name || "Profile" }];
+  }, [extension.surfaces, jndata, profileKey]);
+  const extensionProps = useMemo(() => (bot ? { username: bot.username, botId: bot.botId } : undefined), [bot?.username, bot?.botId]);
   const [message, setMessage] = useState("");
   const [scriptActions, setScriptActions] = useState<ScriptAction[]>([]);
   const [selectedAction, setSelectedAction] = useState("");
@@ -255,6 +264,7 @@ export default function BotDetail() {
         activeTab={tab}
         connected={connected}
         onChange={setTab}
+        extraTabs={extensionTabs}
       />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -340,6 +350,9 @@ export default function BotDetail() {
               />
             ) : null}
             {tab === "info" ? <Info bot={bot} info={info} /> : null}
+            {tab === "profile" && extensionProps ? (
+              <ExtensionSurface profileKey={extension.profileKey} surface="bot" props={extensionProps} />
+            ) : null}
           </ScrollView>
         )}
       </KeyboardAvoidingView>

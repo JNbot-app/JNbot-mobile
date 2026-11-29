@@ -22,6 +22,7 @@ import { BackgroundPowerBanner } from '../../../src/components/background/Backgr
 import { AdFreeOfferCard } from '../../../src/components/dashboard/AdFreeOfferCard';
 import { compactCount, compactDuration, getNextReminderInfo } from '../../../src/features/dashboardStats';
 import { DashboardScripts } from '../../../src/components/dashboard/DashboardScripts';
+import { DashboardExtension } from '../../../src/components/dashboard/DashboardExtension';
 import { DashboardQuickActions } from '../../../src/components/dashboard/DashboardQuickActions';
 import { GettingStartedCard } from '../../../src/components/dashboard/GettingStartedCard';
 import { ActivityCard } from '../../../src/components/dashboard/ActivityCard';
@@ -189,6 +190,8 @@ export default function Dashboard() {
         )}
 
         {!guide.visible && <ActivityCard weeks={stats.weeks} />}
+
+        <DashboardExtension />
       </ScrollView>
 
       <ActiveScriptDrawer

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
-  FlatList,
   Platform,
   Pressable,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { List } from "../../src/components/List";
 import { Screen } from '../../src/components/Screen';
 import { SearchField } from '../../src/components/SearchField';
 import { Ionicons } from "@expo/vector-icons";
@@ -144,7 +144,7 @@ export default function Logs() {
           {scripts.map(([id, name]) => <Chip key={id} label={name || id} active={scriptId === id} onPress={() => setScriptId(id)} />)}
         </> : null}
       </ScrollView>
-      <FlatList
+      <List
         data={filtered}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"

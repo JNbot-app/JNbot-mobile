@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { List } from '../../components/List';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -314,7 +314,7 @@ export function TagManagerModal({
               />
             </View>
           ) : (
-            <FlatList
+            <List
               data={filteredAlts}
               keyExtractor={(item) => item.username}
               keyboardShouldPersistTaps="handled"

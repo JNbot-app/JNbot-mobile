@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { List } from "../../../src/components/List";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "../../../src/components/Screen";
@@ -67,7 +68,7 @@ export default function RecordingViewer() {
 
   return (
     <Screen title={title} subtitle={subtitle} back>
-      <FlatList
+      <List
         data={recording.steps}
         keyExtractor={(step) => step.id}
         renderItem={renderItem}

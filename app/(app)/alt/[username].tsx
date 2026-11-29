@@ -17,8 +17,8 @@ import { AltKpiGrid } from '../../../src/components/alt/AltKpiGrid';
 import { AltRanksCard } from '../../../src/components/alt/AltRanksCard';
 import { AltGkitsCard } from '../../../src/components/alt/AltGkitsCard';
 import { AltDetailsCard } from '../../../src/components/alt/AltDetailsCard';
-import { ProfileUiView } from '../../../src/components/profileUi/ProfileUiView';
-import { useProfileUi } from '../../../src/hooks/useProfileUi';
+import { ExtensionSurface } from '../../../src/components/uiExtension/ExtensionSurface';
+import { useExtensionSurfaces } from '../../../src/hooks/useExtensionSurfaces';
 import { useClient } from '../../../src/net/ConnectionProvider';
 import {
   selectCanUseAccounts,
@@ -52,7 +52,9 @@ export default function AltOverviewScreen() {
   const canJoin = canUseAccounts && canUseActiveBots && canUseScripts && useStore((s) => s.capabilities.includes('scripts'));
   const stats = useStore((s) => s.stats);
 
-  const profileUi = useProfileUi(username);
+  const extension = useExtensionSurfaces();
+  const hasPlayerView = Boolean(extension.surfaces?.includes('player'));
+  const extensionProps = useMemo(() => ({ username }), [username]);
   const [deleting, setDeleting] = useState(false);
   const [joining, setJoining] = useState(false);
 
@@ -139,9 +141,6 @@ export default function AltOverviewScreen() {
     }
   };
 
-  const openProfile = (name: string) =>
-    router.push({ pathname: '/(app)/alt/[username]', params: { username: name } });
-
   const handleJoin = async () => {
     if (!client || !alt || joining) return;
     try {
@@ -213,12 +212,12 @@ export default function AltOverviewScreen() {
     );
   }
 
-  if (!alt && (profileUi.loading || profileUi.json)) {
+  if (!alt && (extension.surfaces === null || hasPlayerView)) {
     return (
       <Screen back onBack={goBack} edges={ALL_EDGES} title={username}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {profileUi.json ? (
-            <ProfileUiView json={profileUi.json} onSelectUser={openProfile} />
+          {hasPlayerView ? (
+            <ExtensionSurface profileKey={extension.profileKey} surface="player" props={extensionProps} />
           ) : (
             <ActivityIndicator style={styles.loading} color={colors.textMuted} />
           )}
@@ -273,15 +272,15 @@ export default function AltOverviewScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {profileUi.loading ? (
+        {extension.surfaces === null ? (
           <Card style={styles.loadingCard}>
             <ActivityIndicator color={colors.textMuted} />
           </Card>
-        ) : profileUi.json ? (
+        ) : hasPlayerView ? (
           <>
             {liveBanner}
-            {/* Profile UI plugin replaces the built-in overview */}
-            <ProfileUiView json={profileUi.json} onSelectUser={openProfile} />
+            {/* The profile's UI extension replaces the built-in overview */}
+            <ExtensionSurface profileKey={extension.profileKey} surface="player" props={extensionProps} />
           </>
         ) : (
           <>

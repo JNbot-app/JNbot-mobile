@@ -84,20 +84,26 @@ export default function PluginCodeScreen() {
   const writeWithAi: LlmPromptProps["onSubmit"] = async (description, run) => {
     if (!plugin) return undefined;
     const changing = code.trim().length > 80;
+    const scriptType = plugin.scriptType === "action" || plugin.scriptType === "profileUi" ? plugin.scriptType : "script";
     const result = await run<LlmPluginDraft>({
       event: "LLM_WRITE_PLUGIN",
       input: {
         description,
-        scriptType: plugin.scriptType === "action" ? "action" : "script",
+        scriptType,
         source: changing ? code : undefined,
         optionSchema: changing ? plugin.config : undefined,
+        network: scriptType === "profileUi" ? plugin.network : undefined,
       },
     });
     if (!result?.source) return undefined;
     draft.change(result.source, false);
-    // Like the desktop, options the AI adds to the plugin are kept right away.
-    if (Array.isArray(result.optionSchema) && result.optionSchema.length)
-      await client?.savePluginInfo({ ...plugin, config: result.optionSchema as OptionSection[] });
+    // Like the desktop, options (and a Profile UI's allowed sites) the AI adds are kept right away.
+    const config = Array.isArray(result.optionSchema) && result.optionSchema.length ? (result.optionSchema as OptionSection[]) : undefined;
+    const network =
+      scriptType === "profileUi" && Array.isArray(result.network)
+        ? result.network.filter((host): host is string => typeof host === "string" && !!host.trim()).slice(0, 20)
+        : undefined;
+    if (config || network) await client?.savePluginInfo({ ...plugin, ...(config ? { config } : {}), ...(network ? { network } : {}) });
     return (dismiss) => (
       <Button title="Undo" variant="secondary" small style={styles.undo} onPress={() => { draft.undo(); dismiss(); }} />
     );

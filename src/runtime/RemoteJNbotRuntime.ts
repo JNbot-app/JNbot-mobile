@@ -457,6 +457,10 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
     if (!this.messenger || this.assignedAddress === null) return () => {};
     return this.messenger.sub(LLM_STREAM_EVENT, this.assignedAddress, (data) => listener(data as LlmStreamMessage));
   }
+  subscribeDirect<T = unknown>(event: string, listener: (data: T) => void) {
+    if (!this.messenger || this.assignedAddress === null) return () => {};
+    return this.messenger.sub(event, this.assignedAddress, (data) => listener(data as T));
+  }
 
   async getInstalledPlugins(): Promise<MacroInfo[]> {
     const result = await this.requireMessenger().request<any>(

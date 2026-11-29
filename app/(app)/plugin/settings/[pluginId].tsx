@@ -9,7 +9,7 @@ import { NativeIcon } from "../../../../src/components/NativeIcon";
 import { useAutomationDrawer } from "../../../../src/components/automation/AutomationDrawer";
 import { OptionForm } from "../../../../src/components/pluginEditor/OptionForm";
 import { OptionSections } from "../../../../src/components/pluginEditor/OptionSections";
-import { PluginInfoForm, isImageUrl, type PluginInfoDraft } from "../../../../src/components/pluginEditor/PluginInfoForm";
+import { PluginInfoForm, isImageUrl, parseSites, type PluginInfoDraft } from "../../../../src/components/pluginEditor/PluginInfoForm";
 import { cleanOption, validateOption, type OptionSection } from "../../../../src/features/plugins/optionSchema";
 import { validateNewPlugin } from "../../../../src/features/plugins/newPlugin";
 import { useClient } from "../../../../src/net/ConnectionProvider";
@@ -26,6 +26,7 @@ const toDraft = (plugin: MacroInfo): PluginInfoDraft => ({
   scriptType: plugin.scriptType,
   banner: plugin.banner ?? "",
   config: Array.isArray(plugin.config) ? plugin.config : [],
+  network: (plugin.network ?? []).join(", "),
 });
 
 const sameDraft = (a: PluginInfoDraft, b: PluginInfoDraft) => JSON.stringify(a) === JSON.stringify(b);
@@ -87,6 +88,7 @@ export default function PluginSettingsScreen() {
         scriptType: draft.scriptType,
         banner: draft.banner || undefined,
         config: draft.config.length ? draft.config : undefined,
+        ...(draft.scriptType === "profileUi" ? { network: parseSites(draft.network) } : {}),
       });
       setBusy("done");
       return true;

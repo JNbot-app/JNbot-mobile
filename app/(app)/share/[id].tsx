@@ -36,6 +36,26 @@ import { ShareAskAi } from "../../../src/components/share/ShareAskAi";
 const keyOf = pluginKey;
 const INSTALL_LABELS = { none: "Install", update: "Update", installed: "Open" } as const;
 
+const VIEW_LABELS: Record<string, string> = { player: "Player profile", dashboard: "Dashboard", bot: "Bot panel" };
+
+/** Where a Profile UI plugin shows up and which sites it may contact. Mirrors the desktop row. */
+function ExtensionAccess({ plugin }: { plugin: SharePluginPreview }) {
+  return (
+    <View style={{ gap: spacing.xs }}>
+      {plugin.views?.length ? (
+        <View style={styles.badgeRow}>
+          <Txt variant="faint">Shows on</Txt>
+          {plugin.views.map((view) => <Badge key={view} label={VIEW_LABELS[view] ?? view} />)}
+        </View>
+      ) : null}
+      <View style={styles.badgeRow}>
+        <Txt variant="faint">{plugin.network?.length ? "Can contact" : "No internet access"}</Txt>
+        {plugin.network?.map((site) => <Badge key={site} label={site} color={colors.info} bg={colors.infoSoft} />)}
+      </View>
+    </View>
+  );
+}
+
 function PluginRow({
   plugin,
   action,
@@ -66,6 +86,7 @@ function PluginRow({
           {plugin.reason ?? "This plugin cannot be installed."}
         </Txt>
       ) : null}
+      {plugin.scriptType === "profileUi" ? <ExtensionAccess plugin={plugin} /> : null}
       {choices && onAction ? (
         <ConflictChoices
           value={action}

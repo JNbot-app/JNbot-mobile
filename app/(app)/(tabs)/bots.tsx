@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -9,6 +8,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { List } from "../../../src/components/List";
 import { SearchField } from "../../../src/components/SearchField";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -137,7 +137,7 @@ export default function Bots() {
       add={canJoin && profileReady ? { label: "Join bot", onPress: () => setShowJoin(true) } : undefined}
     >
       <SearchField value={query} onChangeText={setQuery} placeholder="Search bots" style={styles.search} />
-      <FlatList
+      <List
         contentInsetAdjustmentBehavior="automatic"
         data={bots}
         keyExtractor={(bot) => String(bot.botId)}

@@ -17,7 +17,9 @@ export type BotDetailTab =
   | 'actions'
   | 'movement'
   | 'map'
-  | 'triggers';
+  | 'triggers'
+  /** The profile's UI extension, when it has a bot view. */
+  | 'profile';
 
 export const DEFAULT_BOT_DETAIL_TAB: BotDetailTab = 'chat';
 
@@ -127,10 +129,12 @@ export function BotDetailTabBar({
   activeTab,
   connected,
   onChange,
+  extraTabs = [],
 }: {
   activeTab: BotDetailTab;
   connected: boolean;
   onChange: (tab: BotDetailTab) => void;
+  extraTabs?: ReadonlyArray<{ id: BotDetailTab; label: string }>;
 }) {
   return (
     <View accessibilityRole="tablist" style={styles.tabBar}>
@@ -139,7 +143,7 @@ export function BotDetailTabBar({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.tabContent}
       >
-        {BOT_DETAIL_TABS.map((item) => {
+        {[...BOT_DETAIL_TABS, ...extraTabs].map((item) => {
           const selected = activeTab === item.id;
           const disabled = !connected && item.id !== 'info';
           return (

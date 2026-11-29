@@ -183,6 +183,8 @@ export interface MacroInfo {
   trust?: 'author' | 'verified' | 'trusted' | 'unverified';
   profile?: boolean;
   config?: any;
+  /** Profile UI plugins: the sites they may fetch. */
+  network?: string[];
   security?: {
     publisherName?: string;
     signature?: {

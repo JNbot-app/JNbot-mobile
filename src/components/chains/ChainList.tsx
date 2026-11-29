@@ -1,5 +1,6 @@
 import React from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { List } from "../List";
 import { NativeIcon } from "../NativeIcon";
 import { Divider, EmptyState, Txt } from "../ui";
 import type { Chain } from "../../store/types";
@@ -19,7 +20,7 @@ export function ChainList({
   onOpen: (chain: Chain) => void;
 }) {
   return (
-    <FlatList
+    <List
       data={chains}
       keyExtractor={(chain) => chain.id}
       contentContainerStyle={chains.length ? styles.list : styles.emptyList}

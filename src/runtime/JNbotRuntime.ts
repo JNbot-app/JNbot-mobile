@@ -94,6 +94,8 @@ export interface JNbotRuntime {
   subscribeClients<T = unknown>(event: string, listener: (data: T) => void): RuntimeUnsubscribe;
   /** Live progress of AI requests this client made with a `streamId`. */
   subscribeLlmStream(listener: (message: LlmStreamMessage) => void): RuntimeUnsubscribe;
+  /** Messages the backend sends to this client only, e.g. Profile UI renders. */
+  subscribeDirect<T = unknown>(event: string, listener: (data: T) => void): RuntimeUnsubscribe;
   getInstalledPlugins(): Promise<MacroInfo[]>;
   updatePluginMetadata(metadata: PluginMetadata): Promise<PluginMetadata>;
   createPlugin(input: NewPluginInput): Promise<MacroInfo>;

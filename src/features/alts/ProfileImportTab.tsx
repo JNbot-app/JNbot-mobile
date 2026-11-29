@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
+import { List } from '../../components/List';
 import { Ionicons } from '@expo/vector-icons';
 import { MCAvatar } from '../../components/MCAvatar';
 import { Button, EmptyState, Txt } from '../../components/ui';
@@ -121,7 +121,7 @@ export function ProfileImportTab({
           </Txt>
         </View>
 
-        <FlatList
+        <List
           data={availableProfiles}
           keyExtractor={(p) => p.id}
           contentContainerStyle={styles.listContent}
@@ -229,7 +229,7 @@ export function ProfileImportTab({
         ) : null}
       </View>
 
-      <FlatList
+      <List
         data={filteredAlts}
         keyExtractor={(item) => item.username}
         keyboardShouldPersistTaps="handled"

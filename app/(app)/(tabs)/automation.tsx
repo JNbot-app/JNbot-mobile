@@ -1,6 +1,7 @@
 import { reminderDueAt } from '../../../src/generated/client-contract/cooldowns';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { List } from "../../../src/components/List";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen } from "../../../src/components/Screen";
 import { CooldownList } from "../../../src/components/automation/CooldownList";
@@ -365,7 +366,7 @@ export default function Automation() {
         runningIds={runningIds}
         onCreate={() => void createChain()}
         onOpen={(chain) => router.push({ pathname: '/(app)/chains/[chainId]', params: { chainId: chain.id } })}
-      /> : section === "triggers" ? <TriggerList editor={triggerEditor} /> : section === "cooldowns" ? <CooldownList creatingSchedule={creatingSchedule} onCloseSchedule={closeSchedule} onCreate={isProfileReady && client && canUseAccounts ? () => setCreatingSchedule(true) : undefined} /> : <FlatList<any>
+      /> : section === "triggers" ? <TriggerList editor={triggerEditor} /> : section === "cooldowns" ? <CooldownList creatingSchedule={creatingSchedule} onCloseSchedule={closeSchedule} onCreate={isProfileReady && client && canUseAccounts ? () => setCreatingSchedule(true) : undefined} /> : <List<any>
         style={styles.listView}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
@@ -389,8 +390,8 @@ export default function Automation() {
           <EmptyState
             icon={query ? <NativeIcon sf="magnifyingglass" material="search-off" size={40} color={colors.textFaint} /> : section === "plugins" ? <NativeIcon sf="puzzlepiece.extension" material="extension" size={40} color={colors.textFaint} /> : <NativeIcon sf="doc.text" material="description" size={40} color={colors.textFaint} />}
             title={query ? "Nothing found" : section === "plugins" && folder !== '__all__' ? "Folder is empty" : section === "plugins" ? "No plugins installed" : "No scripts yet"}
-            actionLabel={!query && section === "plugins" && folder === '__all__' && installed.length === 0 ? "Add a plugin" : undefined}
-            onAction={() => setPluginMenuOpen(true)}
+            actionLabel={!query && section === "plugins" && folder === '__all__' && installed.length === 0 ? "Browse marketplace" : undefined}
+            onAction={() => router.push('/(app)/plugin-marketplace')}
             subtitle={query ? "Try a different search." : section === "plugins" && folder !== '__all__' ? "Long-press a plugin to move it here." : section === "plugins" ? "Plugins add new things your bots can do. Browse the marketplace or import a .jnp file to get started." : "Scripts are the automations that run on your accounts. This profile has none; choose another profile to see its scripts."}
           />
         </View>}
