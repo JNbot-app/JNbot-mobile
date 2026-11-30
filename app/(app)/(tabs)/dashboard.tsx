@@ -15,7 +15,7 @@ import { NativeIcon } from '../../../src/components/NativeIcon';
 import { ActiveScriptDrawer } from '../../../src/components/dashboard/ActiveScriptDrawer';
 import { ActiveBotDrawer } from '../../../src/components/dashboard/ActiveBotDrawer';
 import { AdFreeOfferCard } from '../../../src/components/dashboard/AdFreeOfferCard';
-import { getNextReminderInfo } from '../../../src/features/dashboardStats';
+import { compactDuration, getNextReminderInfo } from '../../../src/features/dashboardStats';
 import { DashboardScripts } from '../../../src/components/dashboard/DashboardScripts';
 import { DashboardExtension } from '../../../src/components/dashboard/DashboardExtension';
 import { InsetGroup } from '../../../src/components/InsetGroup';
@@ -87,24 +87,15 @@ export default function Dashboard() {
   const openJoin = () => router.push({ pathname: '/(app)/bots', params: { join: '1' } });
 
   const statusItems: DashboardStatusItem[] = [];
-  if (canUseBots) {
+  if (canUseAccounts) {
     statusItems.push({
-      key: 'bots',
-      label: 'Bots online',
-      value: String(liveBots.length),
-      liveColor: liveBots.length > 0 ? colors.online : undefined,
-      onPress: () => router.push('/(app)/(tabs)/bots'),
+      key: 'accounts',
+      label: 'Accounts',
+      value: String(accountCount),
+      onPress: () => router.push('/(app)/(tabs)/alts'),
     });
   }
-  if (canUseScripts) {
-    statusItems.push({
-      key: 'scripts',
-      label: 'Scripts running',
-      value: String(scripts.length),
-      liveColor: scripts.length > 0 ? colors.primary : undefined,
-      onPress: () => router.push('/(app)/(tabs)/automation'),
-    });
-  }
+  statusItems.push({ key: 'playtime', label: 'Total playtime', value: compactDuration(stats.onlineTime) });
   statusItems.push({
     key: 'cooldown',
     label: 'Next cooldown',

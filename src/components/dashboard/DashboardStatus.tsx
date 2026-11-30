@@ -12,7 +12,8 @@ export type DashboardStatusItem = {
   value: string;
   /** Dot color when the metric is live; omitted while idle. */
   liveColor?: string;
-  onPress: () => void;
+  /** Cells without a destination are plain read-outs. */
+  onPress?: () => void;
 };
 
 /** One segmented group of at-a-glance numbers under the Overview title. */
@@ -23,12 +24,13 @@ export function DashboardStatus({ items }: { items: DashboardStatusItem[] }) {
         <React.Fragment key={item.key}>
           {index > 0 ? <View style={styles.divider} /> : null}
           <Pressable
-            accessibilityRole="button"
+            accessibilityRole={item.onPress ? 'button' : 'text'}
+            disabled={!item.onPress}
             accessibilityLabel={`${item.label}: ${item.value}`}
             android_ripple={{ color: colors.surfaceHover, foreground: true }}
             onPress={() => {
               if (!isAndroid) void Haptics.selectionAsync().catch(() => {});
-              item.onPress();
+              item.onPress?.();
             }}
             style={({ pressed }) => [styles.cell, !isAndroid && pressed && styles.cellPressed]}
           >

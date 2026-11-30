@@ -44,6 +44,29 @@ export function InsetRow({
   onPress,
   onLongPress,
 }: InsetRowProps) {
+  const content = (
+    <>
+      {leading}
+      <View style={[styles.body, separator && styles.separator]}>
+        <View style={styles.copy}>
+          <Txt variant="none" style={styles.title} numberOfLines={1}>{title}</Txt>
+          {subtitle ? <Txt variant="muted" numberOfLines={1}>{subtitle}</Txt> : null}
+        </View>
+        {trailing}
+        {chevron ? <DisclosureChevron /> : null}
+      </View>
+    </>
+  );
+
+  // Read-only rows get no press feedback.
+  if (!onPress && !onLongPress) {
+    return (
+      <View accessible accessibilityLabel={accessibilityLabel} style={[styles.row, dimmed && styles.rowDisabled]}>
+        {content}
+      </View>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -55,15 +78,7 @@ export function InsetRow({
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.row, !isAndroid && pressed && styles.rowPressed, dimmed && styles.rowDisabled]}
     >
-      {leading}
-      <View style={[styles.body, separator && styles.separator]}>
-        <View style={styles.copy}>
-          <Txt variant="none" style={styles.title} numberOfLines={1}>{title}</Txt>
-          {subtitle ? <Txt variant="muted" numberOfLines={1}>{subtitle}</Txt> : null}
-        </View>
-        {trailing}
-        {chevron ? <DisclosureChevron /> : null}
-      </View>
+      {content}
     </Pressable>
   );
 }
