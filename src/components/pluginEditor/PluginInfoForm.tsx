@@ -67,8 +67,8 @@ export function PluginInfoForm({
         <PickerRow label="Type" title="Plugin type" options={types} value={draft.scriptType} onChange={(value) => onChange({ scriptType: value as MacroScriptType })} />
       </SettingsGroup>
       <SettingsGroup title="Contents">
-        {onOpenCode ? <NavRow icon="code-slash-outline" title="Code" summary="Edit the source" onPress={onOpenCode} /> : null}
-        <NavRow icon="options-outline" title="Options" summary={optionSummary(draft.config)} onPress={onOpenOptions} />
+        {onOpenCode ? <NavRow sf="chevron.left.forwardslash.chevron.right" material="code" title="Code" summary="Edit the source" onPress={onOpenCode} /> : null}
+        <NavRow sf="slider.horizontal.3" material="tune" title="Options" summary={optionSummary(draft.config)} onPress={onOpenOptions} />
       </SettingsGroup>
       {draft.scriptType === 'profileUi' ? (
         <SettingsGroup title="Allowed sites" footer="The only sites this extension can fetch, separated by commas. *.example.com includes its subdomains.">

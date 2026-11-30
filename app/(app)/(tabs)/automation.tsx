@@ -1,13 +1,13 @@
 import { reminderDueAt } from '../../../src/generated/client-contract/cooldowns';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
 import { List } from "../../../src/components/List";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen } from "../../../src/components/Screen";
 import { CooldownList } from "../../../src/components/automation/CooldownList";
 import { SearchField } from "../../../src/components/SearchField";
 import { NativeIcon } from "../../../src/components/NativeIcon";
-import { EmptyState, IconButton, Txt } from "../../../src/components/ui";
+import { DisclosureChevron, EmptyState, IconButton, Txt } from "../../../src/components/ui";
 import { AutomationItemCard } from "../../../src/components/automation/AutomationItemCard";
 import { AutomationTabs } from "../../../src/components/automation/AutomationTabs";
 import { useAutomationDrawer } from "../../../src/components/automation/AutomationDrawer";
@@ -440,15 +440,15 @@ export default function Automation() {
 }
 
 function PluginMenuItem({ sf, material, title, subtitle, onPress }: { sf: 'plus' | 'storefront' | 'folder' | 'folder.badge.plus'; material: 'add' | 'storefront' | 'folder-open' | 'create-new-folder'; title: string; subtitle: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.pluginMenuItem, pressed && styles.pluginMenuItemPressed]}>
+  return <Pressable accessibilityRole="button" android_ripple={{ color: colors.surfaceHover, foreground: true }} onPress={onPress} style={({ pressed }) => [styles.pluginMenuItem, Platform.OS !== 'android' && pressed && styles.pluginMenuItemPressed]}>
     <View style={styles.pluginMenuIcon}><NativeIcon sf={sf} material={material} size={22} color={colors.primary} /></View>
     <View style={{ flex: 1, minWidth: 0 }}><Txt variant="heading">{title}</Txt><Txt variant="faint">{subtitle}</Txt></View>
-    <NativeIcon sf="chevron.right" material="chevron-right" size={17} color={colors.textFaint} />
+    <DisclosureChevron size={17} />
   </Pressable>;
 }
 
 function SortMenuItem({ title, selected, onPress }: { title: string; selected: boolean; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={({ pressed }) => [styles.sortMenuItem, pressed && styles.pluginMenuItemPressed]}>
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected }} android_ripple={{ color: colors.surfaceHover, foreground: true }} onPress={onPress} style={({ pressed }) => [styles.sortMenuItem, Platform.OS !== 'android' && pressed && styles.pluginMenuItemPressed]}>
     <Txt variant="heading" style={{ flex: 1 }}>{title}</Txt>
     {selected ? <NativeIcon sf="checkmark" material="check" size={19} color={colors.primary} /> : null}
   </Pressable>;
@@ -461,8 +461,8 @@ const styles = StyleSheet.create({
   search: { marginBottom: spacing.md },
   pluginMenu: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   pluginMenuTitle: { paddingHorizontal: spacing.sm, paddingBottom: spacing.md },
-  pluginMenuItem: { minHeight: process.env.EXPO_OS === 'android' ? 64 : 60, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.sm, borderRadius: radii.md },
+  pluginMenuItem: { minHeight: Platform.OS === 'android' ? 64 : 60, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.sm, borderRadius: radii.md, overflow: 'hidden' },
   pluginMenuItemPressed: { backgroundColor: colors.surfaceHover },
   pluginMenuIcon: { width: 38, height: 38, borderRadius: radii.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  sortMenuItem: { minHeight: process.env.EXPO_OS === 'android' ? 52 : 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.md },
+  sortMenuItem: { minHeight: Platform.OS === 'android' ? 52 : 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.md, overflow: 'hidden' },
 });

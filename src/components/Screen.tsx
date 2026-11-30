@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 import { ScreenSafeArea } from './ScreenSafeArea';
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { colors, FAB_SIZE, font, radii, spacing, useTheme } from '../theme/theme';
-import { AddButton, IconButton, Txt } from './ui';
+import { AddButton, DisclosureChevron, IconButton, Txt } from './ui';
 import { ConnectionPill } from './ConnectionPill';
 import { selectCanManageAccess, selectCanUsePlugins, useStore } from '../store/store';
 import { usePendingMcpApprovals } from '../hooks/useMcp';
@@ -116,9 +115,17 @@ function Fab({ label, onPress, disabled, bottom }: ScreenAdd & { bottom: number 
 
 export function BackButton({ onPress, label = 'Back' }: { onPress?: () => void; label?: string }) {
   const goBack = useSafeBack();
+  const isAndroid = Platform.OS === 'android';
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={10} onPress={onPress ?? goBack}>
-      <Ionicons name="chevron-back" size={27} color={colors.text} />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      android_ripple={{ color: colors.surfaceHover, borderless: true, radius: 22 }}
+      onPress={onPress ?? goBack}
+      style={({ pressed }) => [styles.backBtn, !isAndroid && pressed && { opacity: 0.65 }]}
+    >
+      <NativeIcon sf="chevron.backward" material="arrow-back" size={isAndroid ? 24 : 23} color={colors.text} />
     </Pressable>
   );
 }
@@ -192,17 +199,31 @@ function HeaderOverflow({
 }
 
 function MenuRow({ icon, title, subtitle, onPress }: { icon: React.ReactNode; title: string; subtitle: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.menuRow, pressed && { backgroundColor: colors.surfaceHover }]}>
-    <View style={styles.menuIcon}>{icon}</View>
-    <View style={{ flex: 1 }}><Txt variant="heading" numberOfLines={1}>{title}</Txt><Txt variant="faint" numberOfLines={1}>{subtitle}</Txt></View>
-    <NativeIcon sf="chevron.right" material="chevron-right" size={17} color={colors.textFaint} />
-  </Pressable>;
+  const isAndroid = Platform.OS === 'android';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      android_ripple={{ color: colors.surfaceHover, foreground: true }}
+      style={({ pressed }) => [styles.menuRow, !isAndroid && pressed && { backgroundColor: colors.surfaceHover }]}
+    >
+      <View style={styles.menuIcon}>{icon}</View>
+      <View style={{ flex: 1 }}><Txt variant="heading" numberOfLines={1}>{title}</Txt><Txt variant="faint" numberOfLines={1}>{subtitle}</Txt></View>
+      <DisclosureChevron size={17} />
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
   compactHeader: { alignItems: 'center', paddingTop: spacing.xs, paddingLeft: spacing.xs },
+  backBtn: {
+    width: Platform.OS === 'android' ? 48 : 44,
+    height: Platform.OS === 'android' ? 48 : 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   heading: { flex: 1, minWidth: 0 },
   compactHeading: { alignSelf: 'center' },
   title: { fontSize: font.size.xxl, lineHeight: 40, letterSpacing: -1, fontWeight: font.weight.bold, color: colors.text },
@@ -212,7 +233,7 @@ const styles = StyleSheet.create({
   unreadDot: { position: 'absolute', top: -1, right: -1, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.danger, borderWidth: 2, borderColor: colors.bg },
   menu: { width: '100%', paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   menuHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, paddingBottom: spacing.md },
-  menuRow: { minHeight: process.env.EXPO_OS === 'android' ? 60 : 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radii.md, borderCurve: 'continuous' },
+  menuRow: { minHeight: Platform.OS === 'android' ? 60 : 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, borderRadius: radii.md, borderCurve: 'continuous', overflow: 'hidden' },
   menuIcon: { width: 34, alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1 },
   fab: {

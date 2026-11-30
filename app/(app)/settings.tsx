@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Alert, BackHandler, Platform, ScrollView, StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -205,33 +204,34 @@ export default function Settings() {
     }
   };
 
-  const row = (key: PageKey, icon: keyof typeof Ionicons.glyphMap, summary?: string) => (
-    <NavRow key={key} icon={icon} title={TITLES[key]} summary={summary} dirty={pageDirty(key)} onPress={() => setPage(key)} />
+  type NavIconProps = Pick<React.ComponentProps<typeof NavRow>, "sf" | "material">;
+  const row = (key: PageKey, sf: NavIconProps["sf"], material: NavIconProps["material"], summary?: string) => (
+    <NavRow key={key} sf={sf} material={material} title={TITLES[key]} summary={summary} dirty={pageDirty(key)} onPress={() => setPage(key)} />
   );
 
   const hub = (
     <>
       <SettingsGroup title="App">
-        {row("general", "options-outline", themeName)}
-        {row("notifications", "notifications-outline", systemNotifications ? "System notifications on" : "In-app only")}
+        {row("general", "slider.horizontal.3", "tune", themeName)}
+        {row("notifications", "bell", "notifications-none", systemNotifications ? "System notifications on" : "In-app only")}
       </SettingsGroup>
       <SettingsGroup title="Bots">
-        {row("connection", "server-outline", `${String(bot.ip || "No host")}:${String(bot.port || 25565)} · ${String(bot.version ?? "1.8.9")}`)}
-        {row("behavior", "cube-outline", `${String(bot.render_distance ?? 12)} chunks render distance`)}
-        {row("proxies", "shield-checkmark-outline", proxy.enabled ? `${proxy.urls.length} proxies` : "Direct connection")}
+        {row("connection", "server.rack", "dns", `${String(bot.ip || "No host")}:${String(bot.port || 25565)} · ${String(bot.version ?? "1.8.9")}`)}
+        {row("behavior", "cube", "widgets", `${String(bot.render_distance ?? 12)} chunks render distance`)}
+        {row("proxies", "checkmark.shield", "verified-user", proxy.enabled ? `${proxy.urls.length} proxies` : "Direct connection")}
       </SettingsGroup>
       <SettingsGroup title="Automation">
-        {row("scripts", "git-network-outline", `${String(automation.delay_between_actions ?? 250)}ms action delay`)}
-        {canGlobal ? row("ai", "sparkles-outline", "Provider, API key and model") : null}
+        {row("scripts", "point.3.connected.trianglepath.dotted", "account-tree", `${String(automation.delay_between_actions ?? 250)}ms action delay`)}
+        {canGlobal ? row("ai", "sparkles", "auto-awesome", "Provider, API key and model") : null}
       </SettingsGroup>
       {isLocal ? (
         <SettingsGroup title="Marketplace">
-          {row("publishing", "share-social-outline", "Publisher name and your share links")}
+          {row("publishing", "square.and.arrow.up", "share", "Publisher name and your share links")}
         </SettingsGroup>
       ) : null}
       {isLocal ? (
         <SettingsGroup title="Manage">
-          {row("storage", "cloud-outline", storageStatus?.mode === "dropbox" ? "Dropbox sync" : "Device storage")}
+          {row("storage", "cloud", "cloud-queue", storageStatus?.mode === "dropbox" ? "Dropbox sync" : "Device storage")}
         </SettingsGroup>
       ) : null}
     </>

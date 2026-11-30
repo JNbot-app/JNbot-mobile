@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '../../../src/components/Screen';
 import { BotStatusBadge } from '../../../src/components/cards';
-import { EmptyState, SectionHeader, Txt } from '../../../src/components/ui';
+import { DisclosureChevron, EmptyState, SectionHeader, Txt } from '../../../src/components/ui';
 import { MCAvatar } from '../../../src/components/MCAvatar';
 import {
   isBotAssignedToScript,
@@ -116,9 +116,10 @@ export default function Dashboard() {
                   >
                     <Pressable
                       disabled={bot.status !== 'connected'}
+                      android_ripple={{ color: colors.surfaceHover, foreground: true }}
                       onLongPress={() => bot.status === 'connected' && router.push(`/(app)/bot/${bot.botId}`)}
                       onPress={() => setSelectedBot(bot)}
-                      style={({ pressed }) => [styles.row, index > 0 && styles.rowBorder, pressed && styles.rowPressed]}
+                      style={({ pressed }) => [styles.row, index > 0 && styles.rowBorder, Platform.OS !== 'android' && pressed && styles.rowPressed]}
                     >
                       <MCAvatar username={bot.username} size={42} />
                       <View style={styles.rowCopy}>
@@ -135,7 +136,7 @@ export default function Dashboard() {
                           <Txt>Join now</Txt>
                         </Pressable>
                       ) : (
-                        <NativeIcon sf="chevron.right" material="chevron-right" size={18} color={colors.textFaint} />
+                        <DisclosureChevron />
                       )}
                     </Pressable>
                   </SwipeAction>
@@ -170,14 +171,18 @@ export default function Dashboard() {
                       onPress={() => void commands?.stopScript(script.instanceId)}
                       contentStyle={styles.swipeRow}
                     >
-                      <Pressable onPress={() => setSelectedScript(script)} style={({ pressed }) => [styles.row, index > 0 && styles.rowBorder, pressed && styles.rowPressed]}>
+                      <Pressable
+                        android_ripple={{ color: colors.surfaceHover, foreground: true }}
+                        onPress={() => setSelectedScript(script)}
+                        style={({ pressed }) => [styles.row, index > 0 && styles.rowBorder, Platform.OS !== 'android' && pressed && styles.rowPressed]}
+                      >
                         <View style={styles.rowIcon}><NativeIcon sf="point.3.connected.trianglepath.dotted" material="account-tree" size={21} color={colors.primary} /></View>
                         <View style={styles.rowCopy}>
                           <Txt variant="heading" numberOfLines={1}>{script.name}</Txt>
                           <Txt variant="muted">{botCount} bot{botCount === 1 ? '' : 's'}{pct !== null ? ` · ${Math.round(pct * 100)}%` : ''}</Txt>
                         </View>
                         <Txt variant="muted" style={styles.runningLabel}>Running</Txt>
-                        <NativeIcon sf="chevron.right" material="chevron-right" size={18} color={colors.textFaint} />
+                        <DisclosureChevron />
                       </Pressable>
                     </SwipeAction>
                   );

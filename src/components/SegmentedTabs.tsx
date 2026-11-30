@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Txt } from './ui';
 import { colors, font, radii, spacing } from '../theme/theme';
+
+const isAndroid = Platform.OS === 'android';
 
 /**
  * A segmented switch between a few views, e.g. Options | Details.
@@ -24,22 +26,28 @@ export function SegmentedTabs<T extends string>({ tabs, value, onChange, scrolla
   };
   useEffect(reveal, [value]);
 
-  const segments = tabs.map((tab) => {
+  const segments = tabs.map((tab, index) => {
     const selected = tab.value === value;
     return (
       <Pressable
         key={tab.value}
         accessibilityRole="tab"
         accessibilityState={{ selected }}
+        android_ripple={{ color: colors.surfaceHover, foreground: true }}
         onLayout={scrollable ? (event) => {
           offsets.current[tab.value] = event.nativeEvent.layout.x;
           if (selected) reveal();
         } : undefined}
         onPress={() => {
-          if (process.env.EXPO_OS === 'ios') void Haptics.selectionAsync();
+          if (!isAndroid) void Haptics.selectionAsync();
           onChange(tab.value);
         }}
-        style={[styles.segment, scrollable ? styles.segmentFit : styles.segmentFill, selected && styles.segmentSelected]}
+        style={[
+          styles.segment,
+          scrollable ? styles.segmentFit : styles.segmentFill,
+          isAndroid && index > 0 && styles.androidDivider,
+          selected && styles.segmentSelected,
+        ]}
       >
         <Txt variant="label" numberOfLines={1} style={[styles.segmentLabel, selected && styles.segmentLabelSelected]}>
           {tab.label}
@@ -73,23 +81,29 @@ const styles = StyleSheet.create({
   segmented: {
     flexGrow: 0,
     backgroundColor: colors.surface,
-    borderRadius: radii.md,
+    borderRadius: isAndroid ? radii.pill : radii.md,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
+    borderWidth: isAndroid ? 1 : StyleSheet.hairlineWidth,
+    borderColor: isAndroid ? colors.border : colors.borderSubtle,
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
-    padding: 3,
+    padding: isAndroid ? 0 : 3,
   },
   segment: {
-    minHeight: process.env.EXPO_OS === 'android' ? 44 : 38,
+    minHeight: isAndroid ? 42 : 38,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderRadius: radii.sm,
+    borderRadius: isAndroid ? 0 : radii.sm,
     borderCurve: 'continuous',
+    overflow: 'hidden',
+  },
+  androidDivider: {
+    borderLeftWidth: 1,
+    borderLeftColor: colors.border,
   },
   segmentFill: {
     flex: 1,
@@ -98,7 +112,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   segmentSelected: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: isAndroid ? colors.primarySoft : colors.surfaceAlt,
   },
   segmentLabel: {
     fontSize: font.size.caption,
@@ -106,7 +120,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   segmentLabelSelected: {
-    color: colors.text,
+    color: isAndroid ? colors.primary : colors.text,
     fontWeight: font.weight.bold,
   },
 });

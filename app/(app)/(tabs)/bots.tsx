@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { List } from "../../../src/components/List";
 import { SearchField } from "../../../src/components/SearchField";
-import { Ionicons } from "@expo/vector-icons";
+import { NativeIcon } from "../../../src/components/NativeIcon";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Screen } from "../../../src/components/Screen";
@@ -121,7 +121,7 @@ export default function Bots() {
     return (
       <Screen tabBar title="Bots" subtitle="Active bots">
         <EmptyState
-          icon={<Ionicons name="lock-closed-outline" size={32} color={colors.textFaint} />}
+          icon={<NativeIcon sf="lock" material="lock-outline" size={32} color={colors.textFaint} />}
           title="Active Bots Disabled"
           subtitle="Your access link does not have permission to view or control active bots."
         />
@@ -170,8 +170,9 @@ export default function Bots() {
         ListEmptyComponent={
           <EmptyState
             icon={
-              <Ionicons
-                name="people-outline"
+              <NativeIcon
+                sf="cpu"
+                material="smart-toy"
                 size={42}
                 color={colors.textFaint}
               />
@@ -193,8 +194,14 @@ export default function Bots() {
           <KeyboardAvoidingView style={styles.sheet} behavior={Platform.OS === "ios" ? "padding" : "height"}>
             <View style={styles.sheetHeader}>
               <Txt variant="heading">Join bot</Txt>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={() => setShowJoin(false)}>
-                <Ionicons name="close" size={25} color={colors.text} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                hitSlop={12}
+                android_ripple={{ color: colors.surfaceHover, borderless: true, radius: 20 }}
+                onPress={() => setShowJoin(false)}
+              >
+                <NativeIcon sf="xmark" material="close" size={24} color={colors.text} />
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.joinContent} keyboardShouldPersistTaps="handled">

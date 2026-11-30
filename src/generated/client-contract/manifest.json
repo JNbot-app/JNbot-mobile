@@ -3,10 +3,10 @@
   "files": {
     "botActivity.ts": "459e6f2c2496cb634883b59081d908a639af39f2ddf0365f193356284fe2d0f1",
     "chains.ts": "99cacef0c962535a52e47f6e972cc8cd46878810986e4b1d4bc23c375cb56e53",
-    "clientPermissions.ts": "5e0c55bd1555e669d6c08949ca330761593fa8ec26aea3a0a5848ab1561d66a4",
+    "clientPermissions.ts": "2aff3d577d0d84d3a03bd374bcd25cdb4da9f0daa3667687a245252a33eb3281",
     "cooldowns.ts": "fc5554697003d4bfb9b063dac96887de17cfd3690db4ec053b345a7d2d881490",
     "llm.ts": "d61952c39b6ddd6695c253ac405724cfe56dfc48c45ab897f623e80fcae26233",
-    "mcp.ts": "f8bd42b213fd16657545530e94f97d0df4a6c53390b9317b4a7099eada771a86",
+    "mcp.ts": "1809be884c40650ff93504d3a3cc886eabd0aa5806066a42f18afdeb8b1e5e65",
     "mobileClientContract.ts": "1f9e20edb7ca24115abcf845588ccc9320f5ecacc888e97e507ef413b8eae608",
     "pluginPresets.ts": "a6df58b908273c5fbb46a44f53b26c28d04426757b98b247127db675af611eb2",
     "pluginSignatures.ts": "6942f094d949ef33abd2bbc15f14b08de2129f2acf223bb73fe4c5405445dbb1",

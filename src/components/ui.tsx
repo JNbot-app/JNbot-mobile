@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   PressableProps,
   StyleSheet,
@@ -12,6 +13,8 @@ import {
 import * as Haptics from 'expo-haptics';
 import { colors, font, radii, spacing, palette } from '../theme/theme';
 import { NativeIcon } from './NativeIcon';
+
+const isAndroid = Platform.OS === 'android';
 
 // ── Text ─────────────────────────────────────────────────────────────────────
 
@@ -57,12 +60,14 @@ export function PressableCard({
   return (
     <Pressable
       onPress={(e) => {
-        if (process.env.EXPO_OS === 'ios') Haptics.selectionAsync().catch(() => {});
+        if (!isAndroid) Haptics.selectionAsync().catch(() => {});
         onPress?.(e);
       }}
+      android_ripple={{ color: colors.surfaceHover, foreground: true }}
       style={({ pressed }) => [
         styles.card,
-        pressed && { backgroundColor: colors.surfaceHover },
+        styles.clip,
+        !isAndroid && pressed && { backgroundColor: colors.surfaceHover },
         style as object,
       ]}
       {...rest}
@@ -161,6 +166,7 @@ export function Button({
   hitSlop?: PressableProps["hitSlop"];
 }) {
   const c = getBtnColors(variant);
+  const rippleColor = variant === 'primary' || variant === 'success' ? colors.primaryOn : colors.surfaceHover;
   return (
     <Pressable
       accessibilityRole="button"
@@ -168,9 +174,10 @@ export function Button({
       accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
       disabled={disabled || loading}
       hitSlop={hitSlop}
+      android_ripple={{ color: rippleColor, foreground: true }}
       onPress={() => {
         if (disabled || loading) return;
-        if (process.env.EXPO_OS === 'ios') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        if (!isAndroid) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
         onPress?.();
       }}
       style={({ pressed }) => [
@@ -180,7 +187,7 @@ export function Button({
           backgroundColor: c.bg,
           borderColor: c.border ?? 'transparent',
           borderWidth: c.border ? 1 : 0,
-          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
+          opacity: disabled ? 0.45 : !isAndroid && pressed ? 0.85 : 1,
         },
         full && { alignSelf: 'stretch' },
         style,
@@ -206,7 +213,7 @@ export function IconButton({
   onPress,
   children,
   bg,
-  size = process.env.EXPO_OS === 'android' ? 48 : 44,
+  size = isAndroid ? 48 : 44,
   disabled,
   style,
   accessibilityLabel,
@@ -219,24 +226,32 @@ export function IconButton({
   style?: object;
   accessibilityLabel?: string;
 }) {
+  const transparent = bg === 'transparent';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled) }}
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
+      android_ripple={{
+        color: colors.surfaceHover,
+        borderless: transparent,
+        radius: transparent ? Math.round(size / 2) : undefined,
+        foreground: !transparent,
+      }}
       onPress={() => {
         if (disabled) return;
-        if (process.env.EXPO_OS === 'ios') Haptics.selectionAsync().catch(() => {});
+        if (!isAndroid) Haptics.selectionAsync().catch(() => {});
         onPress?.();
       }}
       style={({ pressed }) => [
         styles.iconBtn,
+        !transparent && styles.clip,
         {
           width: size,
           height: size,
           backgroundColor: bg ?? colors.surfaceAlt,
-          opacity: disabled ? 0.45 : pressed ? 0.7 : 1,
+          opacity: disabled ? 0.45 : !isAndroid && pressed ? 0.7 : 1,
         },
         style,
       ]}
@@ -244,6 +259,18 @@ export function IconButton({
       {children}
     </Pressable>
   );
+}
+
+/** Trailing disclosure chevron on iOS; omitted on Android where Material rows rely on ripple. */
+export function DisclosureChevron({
+  size = 18,
+  color,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  if (isAndroid) return null;
+  return <NativeIcon sf="chevron.right" material="chevron-right" size={size} color={color ?? colors.textFaint} />;
 }
 
 /** Primary "add / create" action for screen headers. */
@@ -319,8 +346,13 @@ export function EmptyState({
         </Txt>
       )}
       {onAction && actionLabel ? (
-        <Pressable accessibilityRole="button" onPress={onAction} style={styles.emptyAction}>
-          <Txt variant="heading" style={{ color: colors.textMuted }}>{actionLabel}</Txt>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAction}
+          android_ripple={{ color: colors.surfaceHover, foreground: true }}
+          style={({ pressed }) => [styles.emptyAction, !isAndroid && pressed && { opacity: 0.7 }]}
+        >
+          <Txt variant="heading" style={{ color: colors.primary }}>{actionLabel}</Txt>
         </Pressable>
       ) : null}
     </View>
@@ -349,6 +381,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   badgeText: { fontSize: 12, fontWeight: '600' },
+  clip: {
+    overflow: 'hidden',
+  },
   btn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -357,8 +392,9 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     paddingHorizontal: 18,
     borderRadius: radii.md,
-    minHeight: process.env.EXPO_OS === 'android' ? 48 : 44,
+    minHeight: isAndroid ? 48 : 44,
     borderCurve: 'continuous',
+    overflow: 'hidden',
   },
   btnText: { fontWeight: '600' },
   iconBtn: {
@@ -390,7 +426,14 @@ const styles = StyleSheet.create({
     paddingVertical: 56,
     paddingHorizontal: spacing.xl,
   },
-  emptyAction: { marginTop: spacing.sm, minHeight: process.env.EXPO_OS === 'android' ? 48 : 44, justifyContent: 'center', paddingHorizontal: spacing.lg },
+  emptyAction: {
+    marginTop: spacing.sm,
+    minHeight: isAndroid ? 48 : 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.md,
+    overflow: 'hidden',
+  },
   emptyCompact: { paddingVertical: spacing.xl },
   divider: {
     height: 1,

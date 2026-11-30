@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useConnection } from "../../src/net/ConnectionProvider";
 import { useStore } from "../../src/store/store";
@@ -47,7 +48,13 @@ export default function AppLayout() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: "slide_from_right" }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          animation: Platform.OS === "ios" ? "default" : "fade_from_bottom",
+        }}
+      >
         <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
         <Stack.Screen name="profiles" options={{ gestureEnabled: Boolean(activeProfileKey) }} />
         <Stack.Screen name="plugin-marketplace" />
