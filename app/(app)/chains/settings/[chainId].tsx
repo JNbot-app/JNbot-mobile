@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PluginOptionInput, type Choice } from "../../../../src/components/PluginOptions";
 import { PluginOptionsView } from "../../../../src/components/automation/PluginOptionsView";
@@ -85,7 +85,7 @@ function SettingsForm({ chainId, chain }: { chainId: string; chain?: Chain }) {
     }
   };
 
-  return <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.root}>
+  return <KeyboardAvoidingView behavior="padding" style={styles.root}>
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       {SETTINGS_OPTIONS.map((option) => <PluginOptionInput
         key={option.id}

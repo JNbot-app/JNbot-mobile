@@ -9,7 +9,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -125,6 +124,8 @@ function NotificationCenter({
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
       <SafeAreaView style={styles.sheetSafe}>
@@ -240,10 +241,10 @@ function InteractiveRequest({ request }: { request: ScriptUiRequest }) {
       ? request.data.description
       : request.data.body;
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={() => respond(null, true)}>
+    <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => respond(null, true)}>
       <KeyboardAvoidingView
         style={styles.modalBackdrop}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <Card style={styles.requestCard}>
           <View style={styles.requestTitleRow}>
@@ -375,7 +376,7 @@ function AltUpdateReview({
     (row) => approved.has(row.id) && !row.error && !row.noop,
   ).length;
   return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
+    <Modal visible animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
       <SafeAreaView style={styles.sheetSafe}>
         <SheetHeader
           title="Account update request"

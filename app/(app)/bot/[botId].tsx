@@ -269,7 +269,7 @@ export default function BotDetail() {
       />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         {tab === "chat" ? (
           <View style={styles.chatScreen}>

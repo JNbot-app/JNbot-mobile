@@ -245,6 +245,8 @@ export function SharedImportTab({
         visible={batchModalVisible}
         transparent
         animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setBatchModalVisible(false)}
       >
         <View style={styles.modalBackdrop}>

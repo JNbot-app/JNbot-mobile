@@ -203,7 +203,7 @@ export default function PluginCodeScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen title={plugin?.name ?? "Code"} subtitle={subtitle} back right={header}>
         {body}
       </Screen>

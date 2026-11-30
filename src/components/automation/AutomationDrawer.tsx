@@ -489,6 +489,8 @@ function AutomationDrawer({
       visible={!!plugin}
       animationType="slide"
       presentationStyle="pageSheet"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
       <ScreenSafeArea
@@ -496,7 +498,7 @@ function AutomationDrawer({
         edges={Platform.OS === 'android' ? ['top', 'left', 'right', 'bottom'] : ['left', 'right', 'bottom']}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
           style={styles.keyboardAvoid}
         >
           {/* Header */}

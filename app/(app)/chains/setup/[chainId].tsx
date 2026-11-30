@@ -63,7 +63,7 @@ export default function ChainSetupScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={process.env.EXPO_OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen
         title="Setup code"
         subtitle={dirty ? "Unsaved changes" : canEdit ? "JavaScript" : "Read-only"}

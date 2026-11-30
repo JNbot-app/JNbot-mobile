@@ -494,6 +494,8 @@ export function PickerModal({
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
       <SafeAreaView style={styles.pickerSheet} edges={['top', 'left', 'right', 'bottom']}>

@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -188,10 +187,12 @@ export default function Bots() {
         visible={showJoin}
         animationType="slide"
         presentationStyle="pageSheet"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setShowJoin(false)}
       >
         <SafeAreaView style={styles.sheetSafeArea}>
-          <KeyboardAvoidingView style={styles.sheet} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+          <KeyboardAvoidingView style={styles.sheet} behavior="padding">
             <View style={styles.sheetHeader}>
               <Txt variant="heading">Join bot</Txt>
               <Pressable

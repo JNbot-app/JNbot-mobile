@@ -2,13 +2,12 @@ import React, { useCallback, useEffect } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
 } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -106,21 +105,21 @@ export function BottomSheet({
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={dismiss}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.root}
-      >
-        <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
-          <Pressable
-            accessibilityLabel="Close menu"
-            style={StyleSheet.absoluteFill}
-            onPress={dismiss}
-          />
-        </Animated.View>
-        {dragHandleOnly ? sheetBody : <GestureDetector gesture={pan}>{sheetBody}</GestureDetector>}
-      </KeyboardAvoidingView>
+      <GestureHandlerRootView style={styles.root}>
+        <KeyboardAvoidingView behavior="padding" style={styles.root}>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
+            <Pressable
+              accessibilityLabel="Close menu"
+              style={StyleSheet.absoluteFill}
+              onPress={dismiss}
+            />
+          </Animated.View>
+          {dragHandleOnly ? sheetBody : <GestureDetector gesture={pan}>{sheetBody}</GestureDetector>}
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

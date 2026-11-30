@@ -117,7 +117,7 @@ export function CreateProfileView({ createProfile, onBack, onCreated }: Props) {
   };
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+    <KeyboardAvoidingView behavior="padding" style={styles.flex}>
       <View style={styles.navigation}>
         <Pressable accessibilityRole="button" accessibilityLabel={page === 'basic' ? 'Back to profiles' : page === 'advanced' ? 'Back to basic options' : 'Back to advanced options'} disabled={creating} onPress={back} style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}><Ionicons name="chevron-back" size={25} color={colors.text} /></Pressable>
         {page !== 'basic' ? <Txt variant="heading" style={styles.grow}>{title}</Txt> : <View style={styles.grow} />}

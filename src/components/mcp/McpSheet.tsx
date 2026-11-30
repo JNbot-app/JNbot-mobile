@@ -14,7 +14,7 @@ export function McpSheet({ visible, title, subtitle, onClose, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <SafeAreaView style={styles.safe} edges={["top", "left", "right", "bottom"]}>
         <View style={styles.header}>
           <View style={{ flex: 1, minWidth: 0 }}>

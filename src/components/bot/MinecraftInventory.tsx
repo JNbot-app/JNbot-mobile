@@ -314,7 +314,7 @@ function ItemDetails({ slot, item, visible, onClose, onAction }: {
 }) {
   const lore = Array.isArray(item?.display?.lore) ? item.display.lore : String(item?.display?.lore ?? "").split("\n").filter(Boolean);
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <SafeAreaView style={styles.detailSafe}>
         <View style={styles.detailHeader}>
           <View style={{ flex: 1 }}>
