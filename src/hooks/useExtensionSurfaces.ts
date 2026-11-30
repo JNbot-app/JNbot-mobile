@@ -10,7 +10,10 @@ const NONE: UiSurface[] = [];
  * The views the active profile's UI extension provides (`null` while that is
  * being checked). Mirrors the desktop `useExtensionSurfaces`.
  */
-export function useExtensionSurfaces(): { profileKey: string; name?: string; surfaces: UiSurface[] | null } {
+export function useExtensionSurfaces(): Omit<UiSurfacesResult, "surfaces"> & {
+  profileKey: string;
+  surfaces: UiSurface[] | null;
+} {
   const client = useClient();
   const canUseScripts = useStore(selectCanUseScripts);
   const profileKey = useStore((s) => s.activeProfileKey) ?? "";
@@ -39,5 +42,5 @@ export function useExtensionSurfaces(): { profileKey: string; name?: string; sur
 
   if (!key) return { profileKey, surfaces: NONE };
   if (result.key !== key) return { profileKey, surfaces: null };
-  return { profileKey, name: result.value.name, surfaces: result.value.surfaces ?? NONE };
+  return { ...result.value, profileKey, surfaces: result.value.surfaces ?? NONE };
 }

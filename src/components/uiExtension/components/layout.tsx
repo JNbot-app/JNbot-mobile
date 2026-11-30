@@ -73,6 +73,7 @@ export function Tabs({ p }: UiComponentProps) {
       <SegmentedTabs
         tabs={items.map((item) => ({ value: str(item.key), label: str(item.label, str(item.key)) }))}
         value={str(current?.key)}
+        scrollable={items.length > 3}
         onChange={(key) => {
           setLocal(key);
           onChange?.(key);

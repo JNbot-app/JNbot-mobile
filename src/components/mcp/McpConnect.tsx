@@ -113,7 +113,6 @@ export function McpConnect({ status, pairings, connected, busy, host, onEnableRe
     <View style={{ gap: spacing.lg }}>
       <SegmentedTabs tabs={PROVIDERS} value={provider} onChange={setProvider} />
       <Card style={{ gap: spacing.lg }}>
-        {provider === "chatgpt" ? <Txt variant="muted">Needs a ChatGPT Business or Enterprise plan.</Txt> : null}
         <Step index={0} current={current} title="Copy your JNbot link">{linkStep()}</Step>
         <Step index={1} current={current} title={`Add it to ${name}`}>
           {settings ? (

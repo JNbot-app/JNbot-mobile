@@ -21,6 +21,7 @@ import {
   Txt,
 } from "../../../src/components/ui";
 import { ChatMessage, ChatPartSheet, useChatClickHandler } from "../../../src/components/bot/ChatMessage";
+import { ExtensionOptionsButton } from "../../../src/components/uiExtension/ExtensionOptionsButton";
 import { ExtensionSurface } from "../../../src/components/uiExtension/ExtensionSurface";
 import { useExtensionSurfaces } from "../../../src/hooks/useExtensionSurfaces";
 import { MinecraftInventory } from "../../../src/components/bot/MinecraftInventory";
@@ -351,7 +352,12 @@ export default function BotDetail() {
             ) : null}
             {tab === "info" ? <Info bot={bot} info={info} /> : null}
             {tab === "profile" && extensionProps ? (
-              <ExtensionSurface profileKey={extension.profileKey} surface="bot" props={extensionProps} />
+              <>
+                <View style={styles.extensionBar}>
+                  <ExtensionOptionsButton />
+                </View>
+                <ExtensionSurface profileKey={extension.profileKey} surface="bot" props={extensionProps} />
+              </>
             ) : null}
           </ScrollView>
         )}
@@ -657,6 +663,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
   chatScreen: { flex: 1, gap: spacing.md, padding: spacing.lg },
+  extensionBar: { flexDirection: "row", justifyContent: "flex-end" },
   notice: {
     padding: spacing.md,
     backgroundColor: colors.primarySoft,

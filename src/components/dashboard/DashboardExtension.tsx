@@ -1,4 +1,5 @@
 import React from 'react';
+import { ExtensionOptionsButton } from '../uiExtension/ExtensionOptionsButton';
 import { ExtensionSurface } from '../uiExtension/ExtensionSurface';
 import { SectionHeader } from '../ui';
 import { useExtensionSurfaces } from '../../hooks/useExtensionSurfaces';
@@ -9,7 +10,7 @@ export function DashboardExtension() {
   if (!surfaces?.includes('dashboard')) return null;
   return (
     <>
-      <SectionHeader title={name || 'Profile'} />
+      <SectionHeader title={name || 'Profile'} right={<ExtensionOptionsButton />} />
       <ExtensionSurface profileKey={profileKey} surface="dashboard" />
     </>
   );

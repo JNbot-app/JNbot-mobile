@@ -43,7 +43,8 @@ type McpAction =
   | "MCP_TEST_CLIENT"
   | "MCP_REMOVE_CLIENT"
   | "MCP_DECIDE_APPROVAL"
-  | "MCP_CLEAR_AUDIT";
+  | "MCP_CLEAR_AUDIT"
+  | "MCP_RESET_LINK";
 
 type BotSubscriptionRecord = {
   bot: ActiveBot;

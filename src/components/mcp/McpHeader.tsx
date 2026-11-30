@@ -33,8 +33,8 @@ export function McpStatusCard({ status, host, busy, onTurnOn }: { status: McpSta
   );
 }
 
-/** Header overflow: copy the link, restrict to the host, turn AI access on or off. */
-export function McpOptions({ status, localOnly, showLocalOnly, host, busy, onToggleEnabled, onToggleLocalOnly }: {
+/** Header overflow: copy or reset the link, restrict to the host, turn AI access on or off. */
+export function McpOptions({ status, localOnly, showLocalOnly, host, busy, onToggleEnabled, onToggleLocalOnly, onResetLink }: {
   status: McpStatus;
   localOnly: boolean;
   /** Only a computer can serve apps running on it; a phone always uses the relay. */
@@ -43,6 +43,7 @@ export function McpOptions({ status, localOnly, showLocalOnly, host, busy, onTog
   busy: boolean;
   onToggleEnabled: (enabled: boolean) => void;
   onToggleLocalOnly: () => void;
+  onResetLink: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const copy = useCopy();
@@ -58,7 +59,12 @@ export function McpOptions({ status, localOnly, showLocalOnly, host, busy, onTog
       </IconButton>
       <BottomSheet visible={open} onClose={() => setOpen(false)} accessibilityLabel="AI access options">
         <View style={styles.menu}>
-          {link ? <MenuRow sf="link" material="link" title="Copy JNbot link" onPress={run(() => void copy(link, "Link copied"))} /> : null}
+          {link ? (
+            <>
+              <MenuRow sf="link" material="link" title="Copy JNbot link" onPress={run(() => void copy(link, "Link copied"))} />
+              <MenuRow sf="arrow.triangle.2.circlepath" material="sync" title="Reset JNbot link" onPress={run(onResetLink)} />
+            </>
+          ) : null}
           {showLocalOnly ? (
             <MenuRow
               sf={localOnly ? "checkmark.square" : "square"}

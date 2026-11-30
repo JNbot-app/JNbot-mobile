@@ -17,6 +17,7 @@ import { AltKpiGrid } from '../../../src/components/alt/AltKpiGrid';
 import { AltRanksCard } from '../../../src/components/alt/AltRanksCard';
 import { AltGkitsCard } from '../../../src/components/alt/AltGkitsCard';
 import { AltDetailsCard } from '../../../src/components/alt/AltDetailsCard';
+import { ExtensionOptionsButton } from '../../../src/components/uiExtension/ExtensionOptionsButton';
 import { ExtensionSurface } from '../../../src/components/uiExtension/ExtensionSurface';
 import { useExtensionSurfaces } from '../../../src/hooks/useExtensionSurfaces';
 import { useClient } from '../../../src/net/ConnectionProvider';
@@ -214,7 +215,7 @@ export default function AltOverviewScreen() {
 
   if (!alt && (extension.surfaces === null || hasPlayerView)) {
     return (
-      <Screen back onBack={goBack} edges={ALL_EDGES} title={username}>
+      <Screen back onBack={goBack} edges={ALL_EDGES} title={username} right={hasPlayerView ? <ExtensionOptionsButton /> : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {hasPlayerView ? (
             <ExtensionSurface profileKey={extension.profileKey} surface="player" props={extensionProps} />
@@ -267,6 +268,7 @@ export default function AltOverviewScreen() {
       onBack={goBack}
       edges={ALL_EDGES}
       title={alt.username}
+      right={hasPlayerView ? <ExtensionOptionsButton /> : undefined}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}

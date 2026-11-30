@@ -153,6 +153,20 @@ export default function AiAssistants() {
       },
     ]);
 
+  const resetLink = () =>
+    Alert.alert("Reset your JNbot link?", "The old link stops working. Add the new link to your AI apps again.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Reset",
+        style: "destructive",
+        onPress: () =>
+          void act(async (jnbot) => {
+            await jnbot.mcp("MCP_RESET_LINK");
+            await refreshMcp(jnbot);
+          }, "Could not reset link", "New link created"),
+      },
+    ]);
+
   const onRefresh = async () => {
     setRefreshing(true);
     await act(refreshMcp, "Could not load AI access status");
@@ -227,6 +241,7 @@ export default function AiAssistants() {
           host={host}
           busy={busy || !loaded}
           onToggleEnabled={(enabled) => void toggleEnabled(enabled)}
+          onResetLink={resetLink}
           onToggleLocalOnly={() => {
             const next = localOnly ? "remote" : "local";
             if (snapshot.status.enabled) void toggleEnabled(true, next);

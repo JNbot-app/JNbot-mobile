@@ -1,6 +1,6 @@
 import type { UiHostRequest } from "../generated/client-contract/uiExtension";
 
-export type ExtensionOptionsRequest = Extract<UiHostRequest, { action: "openOptions" }>;
+export type ExtensionOptionsRequest = Pick<Extract<UiHostRequest, { action: "openOptions" }>, "pluginId" | "name" | "config">;
 
 const requests = new Map<string, ExtensionOptionsRequest>();
 
