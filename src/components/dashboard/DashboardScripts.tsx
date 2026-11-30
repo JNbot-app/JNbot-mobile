@@ -2,10 +2,9 @@ import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SectionHeader, Txt } from '../ui';
-import { NativeIcon } from '../NativeIcon';
 import { DashboardScriptCard } from './DashboardScriptCard';
 import { useProfileScriptInfos, type ProfileScriptInfo } from '../../hooks/useProfileScriptInfos';
-import { useStore } from '../../store/store';
+import { selectCanUsePlugins, useStore } from '../../store/store';
 import { colors, font, spacing } from '../../theme/theme';
 
 export type DashboardScriptItem = ProfileScriptInfo & {
@@ -17,6 +16,7 @@ export const DashboardScripts: React.FC = React.memo(() => {
   const profileScripts = useProfileScriptInfos();
   const pluginData = useStore((state) => state.settings.pluginData);
   const installed = useStore((state) => state.macros.list);
+  const canUsePlugins = useStore(selectCanUsePlugins);
 
   const allScripts = useMemo(() => {
     const list: DashboardScriptItem[] = profileScripts.map((s) => ({
@@ -59,6 +59,18 @@ export const DashboardScripts: React.FC = React.memo(() => {
       <View style={styles.headerWrap}>
         <SectionHeader
           title="Scripts"
+          right={
+            canUsePlugins ? (
+              <Pressable
+                accessibilityRole="link"
+                hitSlop={10}
+                onPress={() => router.push('/(app)/plugin-marketplace')}
+                style={({ pressed }) => pressed && styles.pressed}
+              >
+                <Txt variant="none" style={styles.link}>Marketplace</Txt>
+              </Pressable>
+            ) : null
+          }
         />
       </View>
 
@@ -90,14 +102,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingBottom: spacing.xs,
   },
-  seeAllBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  seeAllText: {
+  pressed: { opacity: 0.6 },
+  link: {
     color: colors.primary,
-    fontSize: font.size.sm,
-    fontWeight: '600',
+    fontSize: font.size.md,
+    fontWeight: font.weight.semibold,
   },
 });

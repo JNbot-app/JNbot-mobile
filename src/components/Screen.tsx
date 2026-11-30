@@ -4,7 +4,7 @@ import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 import { ScreenSafeArea } from './ScreenSafeArea';
 import { useRouter } from 'expo-router';
 import { colors, FAB_SIZE, font, radii, spacing, useTheme } from '../theme/theme';
-import { AddButton, DisclosureChevron, IconButton, Txt } from './ui';
+import { AddButton, DisclosureChevron, IconButton, StatusDot, Txt } from './ui';
 import { ConnectionPill } from './ConnectionPill';
 import { selectCanManageAccess, selectCanUsePlugins, useStore } from '../store/store';
 import { usePendingMcpApprovals } from '../hooks/useMcp';
@@ -14,7 +14,6 @@ import { useSafeBack } from '../hooks/useSafeBack';
 import { BottomSheet } from './BottomSheet';
 import { NativeIcon } from './NativeIcon';
 import { JNbotLogo } from './JNbotLogo';
-import { ScreenBackground } from './ScreenBackground';
 import { DropboxStorageIndicator } from './DropboxStorageIndicator';
 
 type MenuPath = '/(app)/profiles' | '/(app)/plugin-marketplace' | '/(app)/ai' | '/(app)/logs' | '/(app)/settings' | '/(app)/shop' | '/(app)/info';
@@ -27,6 +26,8 @@ type ScreenAdd = { label: string; onPress: () => void; disabled?: boolean };
 export function Screen({
   title,
   subtitle,
+  onSubtitlePress,
+  subtitleDotColor,
   children,
   right,
   add,
@@ -34,13 +35,16 @@ export function Screen({
   onBack,
   beforeNavigate,
   showNotifications = false,
-  gradient = false,
   menu = !back,
   edges = ['top', 'left', 'right'],
   tabBar = false,
 }: {
   title: string;
   subtitle?: string;
+  /** Makes the header subtitle a tappable switcher (e.g. profile picker). */
+  onSubtitlePress?: () => void;
+  /** Optional status dot shown before the subtitle. */
+  subtitleDotColor?: string;
   children: React.ReactNode;
   right?: React.ReactNode;
   /** Primary create action: header button on iOS, floating action button on Android. */
@@ -49,7 +53,6 @@ export function Screen({
   onBack?: () => void;
   beforeNavigate?: (navigate: () => void) => void;
   showNotifications?: boolean;
-  gradient?: boolean;
   /** Profile/notification menu in the header; hidden on pushed screens by default. */
   menu?: boolean;
   edges?: readonly Edge[];
@@ -64,12 +67,33 @@ export function Screen({
   const profile = useStore((state) => state.profiles.find((item) => item.id === state.activeProfileKey));
   return (
     <ScreenSafeArea key={theme} style={styles.safe} edges={edges}>
-      {gradient ? <ScreenBackground theme={theme} /> : null}
       <View style={[styles.header, back && styles.compactHeader]}>
         {back ? <BackButton onPress={onBack} /> : null}
         <View style={[styles.heading, back && styles.compactHeading]}>
           <Txt style={[styles.title, back && styles.compactTitle]} numberOfLines={1}>{title}</Txt>
-          {subtitle ? <Txt variant="muted" numberOfLines={1} style={styles.subtitle}>{subtitle}</Txt> : null}
+          {subtitle ? (
+            onSubtitlePress ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={subtitle}
+                hitSlop={6}
+                android_ripple={{ color: colors.surfaceHover, foreground: true }}
+                onPress={onSubtitlePress}
+                style={({ pressed }) => [
+                  styles.subtitleBtn,
+                  Platform.OS !== 'android' && pressed && { opacity: 0.65 },
+                ]}
+              >
+                {subtitleDotColor ? <StatusDot color={subtitleDotColor} size={7} /> : null}
+                <Txt variant="muted" numberOfLines={1} style={styles.subtitleBtnText}>
+                  {subtitle}
+                </Txt>
+                <NativeIcon sf="chevron.down" material="keyboard-arrow-down" size={14} color={colors.textFaint} />
+              </Pressable>
+            ) : (
+              <Txt variant="muted" numberOfLines={1} style={styles.subtitle}>{subtitle}</Txt>
+            )
+          ) : null}
         </View>
         <View style={styles.headerRight}>
           {right}
@@ -229,6 +253,22 @@ const styles = StyleSheet.create({
   title: { fontSize: font.size.xxl, lineHeight: 40, letterSpacing: -1, fontWeight: font.weight.bold, color: colors.text },
   compactTitle: { fontSize: font.size.xl, lineHeight: 28, letterSpacing: -0.3 },
   subtitle: { marginTop: 1 },
+  subtitleBtn: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    marginLeft: -8,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+  },
+  subtitleBtnText: {
+    flexShrink: 1,
+    fontWeight: font.weight.medium,
+  },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   unreadDot: { position: 'absolute', top: -1, right: -1, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.danger, borderWidth: 2, borderColor: colors.bg },
   menu: { width: '100%', paddingHorizontal: spacing.md, paddingBottom: spacing.md },

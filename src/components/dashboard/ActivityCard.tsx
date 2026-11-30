@@ -57,7 +57,7 @@ export function ActivityCard({ weeks }: { weeks: DashboardStats['weeks'] }) {
                 style={[styles.tile, active && styles.tileActive]}
               >
                 <Txt variant="none" style={[styles.tileLabel, active && styles.tileLabelActive]} numberOfLines={1}>
-                  {item.label.toUpperCase()}
+                  {item.label}
                 </Txt>
                 <Txt variant="none" style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                   {item.format(valueAt(item.key, offset))}
@@ -109,11 +109,11 @@ function Bar({ ratio, selected }: { ratio: number; selected: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md, padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.lg, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSubtle },
+  card: { gap: spacing.md, padding: spacing.md, backgroundColor: colors.surface, borderRadius: radii.lg, borderCurve: 'continuous' },
   tiles: { flexDirection: 'row', gap: spacing.sm },
   tile: { flex: 1, minWidth: 0, gap: 2, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radii.md, borderCurve: 'continuous', backgroundColor: colors.surfaceAlt },
   tileActive: { backgroundColor: colors.primarySoft },
-  tileLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 },
+  tileLabel: { color: colors.textMuted, fontSize: font.size.caption, fontWeight: font.weight.medium },
   tileLabelActive: { color: colors.primary },
   tileValue: { color: colors.text, fontSize: 20, fontWeight: '700', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   chart: { height: CHART_HEIGHT, flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
