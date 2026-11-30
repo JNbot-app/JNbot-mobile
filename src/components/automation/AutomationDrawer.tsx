@@ -15,7 +15,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenSafeArea } from '../ScreenSafeArea';
 import { useRouter } from 'expo-router';
 import { Button, Txt } from '../ui';
 import { NativeIcon } from '../NativeIcon';
@@ -491,7 +491,10 @@ function AutomationDrawer({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.sheet} edges={['top', 'left', 'right', 'bottom']}>
+      <ScreenSafeArea
+        style={styles.sheet}
+        edges={Platform.OS === 'android' ? ['top', 'left', 'right', 'bottom'] : ['left', 'right', 'bottom']}
+      >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.keyboardAvoid}
@@ -499,6 +502,7 @@ function AutomationDrawer({
           {/* Header */}
           <PluginHeader
             plugin={plugin}
+            loading={loading}
             onClose={onClose}
             onTogglePin={!profileScript && plugin ? () => void togglePin(plugin.pluginId) : undefined}
             isPinned={isPinned}
@@ -656,7 +660,7 @@ function AutomationDrawer({
             />
           </View>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </ScreenSafeArea>
     </Modal>
   );
 }

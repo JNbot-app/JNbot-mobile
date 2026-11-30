@@ -41,6 +41,7 @@ export function getPluginIconConfig(plugin: MacroInfo) {
 
 interface PluginHeaderProps {
   plugin: MacroInfo;
+  loading?: boolean;
   onClose?: () => void;
   showClose?: boolean;
   onTogglePin?: () => void;
@@ -49,6 +50,7 @@ interface PluginHeaderProps {
 
 export const PluginHeader: React.FC<PluginHeaderProps> = ({
   plugin,
+  loading = false,
   onClose,
   showClose = true,
   onTogglePin,
@@ -56,15 +58,19 @@ export const PluginHeader: React.FC<PluginHeaderProps> = ({
 }) => {
   const iconConfig = getPluginIconConfig(plugin);
 
-  if (plugin.banner) {
+  if (plugin.banner || loading) {
     return (
       <View style={styles.bannerContainer}>
-        <Image
-          source={{ uri: plugin.banner }}
-          style={styles.bannerImage}
-          contentFit="cover"
-          transition={150}
-        />
+        {plugin.banner ? (
+          <Image
+            source={{ uri: plugin.banner }}
+            style={styles.bannerImage}
+            contentFit="cover"
+            transition={150}
+          />
+        ) : (
+          <View style={styles.bannerPlaceholder} />
+        )}
         {/* Gradient / tint overlay */}
         <View style={styles.bannerOverlay}>
           <View style={styles.bannerContent}>
@@ -216,6 +222,11 @@ const styles = StyleSheet.create({
   bannerImage: {
     width: '100%',
     height: '100%',
+  },
+  bannerPlaceholder: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: colors.surfaceAlt,
   },
   bannerOverlay: {
     position: 'absolute',
