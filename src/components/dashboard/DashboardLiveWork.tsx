@@ -7,7 +7,7 @@ import { MCAvatar } from '../MCAvatar';
 import { NativeIcon } from '../NativeIcon';
 import { SwipeAction } from '../SwipeAction';
 import { BackgroundPowerBanner } from '../background/BackgroundPowerBanner';
-import { DashboardGroup, DashboardRow, DashboardRowIcon } from './DashboardGroup';
+import { InsetGroup, InsetRow, InsetRowIcon } from '../InsetGroup';
 import { useCommands } from '../../hooks/useCommands';
 import { isBotQueued } from '../../features/joinQueue';
 import { isBotAssignedToScript } from '../../store/store';
@@ -21,7 +21,7 @@ export function ActiveBotsSection({ bots, onSelect }: { bots: ActiveBot[]; onSel
   return (
     <>
       <SectionHeader title="Active bots" />
-      <DashboardGroup>
+      <InsetGroup>
         {bots.map((bot, index) => {
           const connected = bot.status === 'connected';
           return (
@@ -33,7 +33,7 @@ export function ActiveBotsSection({ bots, onSelect }: { bots: ActiveBot[]; onSel
               enabled={!!commands && connected && bot.origin !== 'minecraft'}
               onPress={() => void commands?.botAction(bot, 'leave')}
             >
-              <DashboardRow
+              <InsetRow
                 separator={index > 0}
                 disabled={!connected}
                 leading={<MCAvatar username={bot.username} size={40} />}
@@ -59,7 +59,7 @@ export function ActiveBotsSection({ bots, onSelect }: { bots: ActiveBot[]; onSel
             </SwipeAction>
           );
         })}
-      </DashboardGroup>
+      </InsetGroup>
     </>
   );
 }
@@ -78,7 +78,7 @@ export function RunningScriptsSection({
   return (
     <>
       <SectionHeader title="Running scripts" />
-      <DashboardGroup>
+      <InsetGroup>
         {scripts.map((script, index) => {
           const botCount = bots.filter((bot) => isBotAssignedToScript(bot, script)).length;
           const { progress } = script;
@@ -92,12 +92,12 @@ export function RunningScriptsSection({
               enabled={!!commands}
               onPress={() => void commands?.stopScript(script.instanceId)}
             >
-              <DashboardRow
+              <InsetRow
                 separator={index > 0}
                 leading={
-                  <DashboardRowIcon tint>
+                  <InsetRowIcon tint>
                     <NativeIcon sf="point.3.connected.trianglepath.dotted" material="account-tree" size={20} color={colors.primary} />
-                  </DashboardRowIcon>
+                  </InsetRowIcon>
                 }
                 title={script.name}
                 subtitle={`${botCount} bot${botCount === 1 ? '' : 's'}`}
@@ -107,7 +107,7 @@ export function RunningScriptsSection({
             </SwipeAction>
           );
         })}
-      </DashboardGroup>
+      </InsetGroup>
       <BackgroundPowerBanner style={styles.banner} />
     </>
   );

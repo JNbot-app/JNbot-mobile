@@ -1,52 +1,59 @@
 import React from 'react';
 import { Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
-import { DisclosureChevron, Txt } from '../ui';
-import { colors, font, radii, spacing } from '../../theme/theme';
+import { DisclosureChevron, Txt } from './ui';
+import { colors, font, radii, spacing } from '../theme/theme';
 
 const isAndroid = Platform.OS === 'android';
 
-/** Inset grouped container for Overview lists. */
-export function DashboardGroup({ style, ...rest }: ViewProps) {
+/** Native inset grouped list container. */
+export function InsetGroup({ style, ...rest }: ViewProps) {
   return <View {...rest} style={[styles.group, style]} />;
 }
 
 /** Square tile behind a row's leading icon. */
-export function DashboardRowIcon({ children, tint = false }: { children: React.ReactNode; tint?: boolean }) {
+export function InsetRowIcon({ children, tint = false }: { children: React.ReactNode; tint?: boolean }) {
   return <View style={[styles.icon, tint && styles.iconTint]}>{children}</View>;
 }
 
-type DashboardRowProps = {
+type InsetRowProps = {
   leading: React.ReactNode;
   title: string;
   subtitle?: string;
   /** Trailing content; rows that navigate get a disclosure chevron on iOS. */
   trailing?: React.ReactNode;
   chevron?: boolean;
+  /** Fade the row while another action blocks it. */
+  dimmed?: boolean;
   separator?: boolean;
   disabled?: boolean;
+  accessibilityLabel?: string;
   onPress?: () => void;
   onLongPress?: () => void;
 };
 
-export function DashboardRow({
+export function InsetRow({
   leading,
   title,
   subtitle,
   trailing,
   chevron = true,
+  dimmed = false,
   separator = false,
   disabled,
+  accessibilityLabel,
   onPress,
   onLongPress,
-}: DashboardRowProps) {
+}: InsetRowProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       android_ripple={{ color: colors.surfaceHover, foreground: true }}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [styles.row, !isAndroid && pressed && styles.rowPressed]}
+      style={({ pressed }) => [styles.row, !isAndroid && pressed && styles.rowPressed, dimmed && styles.rowDisabled]}
     >
       {leading}
       <View style={[styles.body, separator && styles.separator]}>
@@ -78,6 +85,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   rowPressed: { backgroundColor: colors.surfaceHover },
+  rowDisabled: { opacity: 0.5 },
   // The separator starts at the text, like native inset lists.
   body: {
     flex: 1,

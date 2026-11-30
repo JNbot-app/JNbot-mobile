@@ -2,7 +2,7 @@ import React from 'react';
 import { useRouter } from 'expo-router';
 import { NativeIcon } from '../NativeIcon';
 import { SectionHeader } from '../ui';
-import { DashboardGroup, DashboardRow, DashboardRowIcon } from './DashboardGroup';
+import { InsetGroup, InsetRow, InsetRowIcon } from '../InsetGroup';
 import { colors } from '../../theme/theme';
 
 export function DashboardTools() {
@@ -11,18 +11,18 @@ export function DashboardTools() {
   return (
     <>
       <SectionHeader title="Tools" />
-      <DashboardGroup>
-        <DashboardRow
+      <InsetGroup>
+        <InsetRow
           leading={
-            <DashboardRowIcon>
+            <InsetRowIcon>
               <NativeIcon sf="terminal" material="terminal" size={20} color={colors.textMuted} />
-            </DashboardRowIcon>
+            </InsetRowIcon>
           }
           title="Console"
           subtitle="View console logs"
           onPress={() => router.push('/(app)/logs')}
         />
-      </DashboardGroup>
+      </InsetGroup>
     </>
   );
 }

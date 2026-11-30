@@ -18,7 +18,7 @@ import { AdFreeOfferCard } from '../../../src/components/dashboard/AdFreeOfferCa
 import { getNextReminderInfo } from '../../../src/features/dashboardStats';
 import { DashboardScripts } from '../../../src/components/dashboard/DashboardScripts';
 import { DashboardExtension } from '../../../src/components/dashboard/DashboardExtension';
-import { DashboardGroup } from '../../../src/components/dashboard/DashboardGroup';
+import { InsetGroup } from '../../../src/components/InsetGroup';
 import { DashboardStatus, type DashboardStatusItem } from '../../../src/components/dashboard/DashboardStatus';
 import { ActiveBotsSection, RunningScriptsSection } from '../../../src/components/dashboard/DashboardLiveWork';
 import { DashboardTools } from '../../../src/components/dashboard/DashboardTools';
@@ -149,7 +149,7 @@ export default function Dashboard() {
         {!hasLiveBots && !hasLiveScripts && (canUseBots || canUseScripts) ? (
           <>
             <SectionHeader title="Live activity" />
-            <DashboardGroup>
+            <InsetGroup>
               <EmptyState
                 compact
                 icon={<NativeIcon sf="cpu" material="smart-toy" size={26} color={colors.textFaint} />}
@@ -158,7 +158,7 @@ export default function Dashboard() {
                 actionLabel={canJoinBot && profileReady ? 'Join a bot' : undefined}
                 onAction={canJoinBot && profileReady ? openJoin : undefined}
               />
-            </DashboardGroup>
+            </InsetGroup>
           </>
         ) : null}
 
