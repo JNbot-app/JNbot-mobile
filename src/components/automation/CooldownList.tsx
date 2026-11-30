@@ -94,7 +94,7 @@ export function CooldownList({ creatingSchedule, onCloseSchedule, onCreate }: {
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        {!sorted.length && <EmptyState icon={<NativeIcon sf="timer" material="timer" size={40} color={colors.textFaint} />} actionLabel="Schedule a script" onAction={onCreate} title="No cooldowns yet" subtitle="Cooldowns show when a script can run again. Tap + to schedule a script to start on its own, or let scripts create cooldowns for you." />}
+        {!sorted.length && <EmptyState icon={<NativeIcon sf="timer" material="timer" size={40} color={colors.textFaint} />} actionLabel="Schedule a script" onAction={onCreate} title="No cooldowns yet" subtitle="Run a script at a set time, once or on repeat." />}
         {sorted.map((cooldown) => {
           const scheduled = cooldown.kind === "schedule";
           const readyAt = reminderDueAt(cooldown);

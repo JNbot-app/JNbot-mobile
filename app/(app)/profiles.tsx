@@ -37,6 +37,7 @@ export default function Profiles() {
     switchToPhone,
     deleteProfile,
     mode,
+    status,
   } = useConnection();
   const profiles = useStore((state) => state.profiles);
   const active = useStore((state) => state.activeProfileKey);
@@ -45,16 +46,18 @@ export default function Profiles() {
   const canManageProfiles = useStore(selectCanManageProfiles);
   const localMode = mode === 'local';
   const canAddProfile = localMode || canManageProfiles;
-  const [tab, setTab] = useState<Tab>(active ? 'profiles' : 'marketplace');
+  const [tab, setTab] = useState<Tab>(profiles.length ? 'profiles' : 'marketplace');
   const [switching, setSwitching] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const needsSelection = !active;
-  // Latched: the flow keeps going after its first step selects a profile.
-  const [onboarding, setOnboarding] = useState(needsSelection && localMode);
-  if (needsSelection && localMode && !onboarding) setOnboarding(true);
+  // Only a loaded, empty phone catalog is a first run: while the runtime (re)starts the
+  // list is briefly empty too. Latched so the flow keeps going after it adds a profile.
+  const firstRun = localMode && status === 'connected' && profiles.length === 0;
+  const [onboarding, setOnboarding] = useState(firstRun);
+  if (firstRun && !onboarding) setOnboarding(true);
   const runtimeDescription = mode === 'remote'
     ? needsSelection ? 'Pick a profile from your paired desktop.' : 'Profiles on your paired desktop.'
     : needsSelection ? 'Choose a ready-made server or add your own.' : 'Profiles stored on this phone.';

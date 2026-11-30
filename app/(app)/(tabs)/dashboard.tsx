@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Platform, RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '../../../src/components/Screen';
 import { EmptyState, SectionHeader } from '../../../src/components/ui';
@@ -10,7 +10,7 @@ import {
   useStore,
 } from '../../../src/store/store';
 import { useConnection } from '../../../src/net/ConnectionProvider';
-import { colors, FAB_SIZE, spacing } from '../../../src/theme/theme';
+import { colors, spacing } from '../../../src/theme/theme';
 import { NativeIcon } from '../../../src/components/NativeIcon';
 import { ActiveScriptDrawer } from '../../../src/components/dashboard/ActiveScriptDrawer';
 import { ActiveBotDrawer } from '../../../src/components/dashboard/ActiveBotDrawer';
@@ -112,7 +112,6 @@ export default function Dashboard() {
       subtitleDotColor={statusDotColor}
       onSubtitlePress={() => router.push('/(app)/profiles')}
       showNotifications
-      add={canJoinBot && profileReady ? { label: 'Join bot', onPress: openJoin } : undefined}
     >
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
@@ -190,7 +189,6 @@ const styles = StyleSheet.create({
   scroll: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
-    // Android keeps the last rows clear of the Join bot FAB.
-    paddingBottom: Platform.OS === 'android' ? FAB_SIZE + spacing.xxxl : spacing.xxxl,
+    paddingBottom: spacing.xxxl,
   },
 });

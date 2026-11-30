@@ -22,6 +22,17 @@ export function DashboardTools() {
           subtitle="View console logs"
           onPress={() => router.push('/(app)/logs')}
         />
+        <InsetRow
+          separator
+          leading={
+            <InsetRowIcon>
+              <NativeIcon sf="gearshape" material="settings" size={20} color={colors.textMuted} />
+            </InsetRowIcon>
+          }
+          title="Settings"
+          subtitle="Runtime, server, proxy, and app"
+          onPress={() => router.push('/(app)/settings')}
+        />
       </InsetGroup>
     </>
   );

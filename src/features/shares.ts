@@ -124,15 +124,19 @@ export const findShare = <T extends { kind: ShareKind }>(
   match: (share: T) => boolean,
 ) => Object.values(shares).find((share) => share.kind === kind && match(share));
 
-/** Profile shares not installed yet, official (built-in) servers first. */
+/**
+ * Profile shares not installed yet, official (built-in) servers first. They
+ * install into the phone runtime, so a paired desktop (whose marketplace needs
+ * the plugin permission) is never asked.
+ */
 export function useMarketProfiles() {
   const connected = useConnection().status === "connected";
-  const { loadMarket } = useShareActions();
+  const { local, loadMarket } = useShareActions();
   const { entries, loading, error } = useMarket();
   const installed = useShares((state) => state.installed);
   useEffect(() => {
-    if (connected) void loadMarket();
-  }, [connected, loadMarket]);
+    if (connected && local) void loadMarket();
+  }, [connected, local, loadMarket]);
   const profiles = (entries ?? [])
     .filter((entry) => entry.kind === "profile" && !installed[entry.id])
     .sort(

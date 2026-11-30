@@ -352,10 +352,8 @@ export function ConnectionProvider({
   }, [start]);
 
   const switchToPhone = useCallback(async () => {
-    if (modeRef.current === "local") return;
-    setLastError(null);
-    await start({ kind: "local" }, "local");
-  }, [start]);
+    if (modeRef.current !== "local") await useLocal();
+  }, [useLocal]);
 
 
   const reconnect = useCallback(() => {

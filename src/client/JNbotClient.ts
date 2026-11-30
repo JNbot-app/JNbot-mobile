@@ -380,10 +380,6 @@ export class JNbotClient {
     return result;
   }
 
-  getPublicPlugins() {
-    return this.runtime.getPublicPlugins();
-  }
-
   async upsertAlt(input: { alt: AltWithData; originalUsername?: string }) {
     const alts = await this.runtime.upsertAlt(this.profileId, input);
     actions.setAlts(alts);

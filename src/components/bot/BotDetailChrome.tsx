@@ -12,11 +12,11 @@ import { IconButton, Txt } from '../ui';
 export type BotDetailTab =
   | 'info'
   | 'chat'
-  | 'activity'
   | 'inventory'
   | 'actions'
   | 'movement'
   | 'map'
+  | 'activity'
   | 'triggers'
   /** The profile's UI extension, when it has a bot view. */
   | 'profile';
@@ -29,11 +29,11 @@ export const BOT_DETAIL_TABS: ReadonlyArray<{
 }> = [
   { id: 'info', label: 'Info' },
   { id: 'chat', label: 'Chat' },
-  { id: 'activity', label: 'Activity' },
   { id: 'inventory', label: 'Inventory' },
   { id: 'actions', label: 'Actions' },
   { id: 'movement', label: 'Move' },
   { id: 'map', label: 'Map' },
+  { id: 'activity', label: 'Activity' },
   { id: 'triggers', label: 'Triggers' },
 ];
 

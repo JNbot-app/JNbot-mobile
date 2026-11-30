@@ -20,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useClient } from "../net/ConnectionProvider";
 import { actions, type ScriptUiRequest, useStore } from "../store/store";
+import type { AppNotification } from "../store/types";
 import {
   buildAltUpdateReview,
   buildApprovedAltUpdates,
@@ -29,6 +30,7 @@ import { scriptUiResponse } from "../features/scriptUiResponses";
 import { chainIdFromPluginId } from "../generated/client-contract/chains";
 import { Badge, Button, Card, EmptyState, Txt } from "./ui";
 import { ToastViewport } from "./ToastViewport";
+import { ConnectionErrorDetails, explainError, HowToFixButton } from "./ConnectionErrorHint";
 import { openNotificationButton } from "../notifications/notificationButtons";
 import { MicrosoftLoginModal } from "./MicrosoftLoginModal";
 import { colors, font, radii, spacing } from "../theme/theme";
@@ -107,6 +109,64 @@ export function useFeedback() {
 }
 
 
+function NotificationCard({ item, onClose }: { item: AppNotification; onClose: () => void }) {
+  const router = useRouter();
+  const [showFix, setShowFix] = useState(false);
+  const meta = severityMeta(item.type);
+  const explanation = item.type === "error" && item.message ? explainError(item.message) : undefined;
+  return (
+    <Card style={styles.notificationCard}>
+      <View style={[styles.noticeIcon, { backgroundColor: meta.soft }]}>
+        <Ionicons name={meta.icon} size={20} color={meta.color} />
+      </View>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Txt variant="heading">{item.title}</Txt>
+        {explanation ? (
+          <>
+            <Txt>{explanation.title}</Txt>
+            <Txt variant="faint">{item.message}</Txt>
+          </>
+        ) : item.message ? (
+          <Txt variant="muted">{item.message}</Txt>
+        ) : null}
+        {item.buttons?.length || explanation ? (
+          <View style={styles.noticeButtons}>
+            {item.buttons?.map((button) => (
+              <Button
+                key={button.label}
+                title={button.label}
+                small
+                variant="secondary"
+                onPress={() => {
+                  onClose();
+                  openNotificationButton(router, button);
+                }}
+              />
+            ))}
+            {explanation ? (
+              <HowToFixButton open={showFix} onToggle={() => setShowFix((value) => !value)} />
+            ) : null}
+          </View>
+        ) : null}
+        {explanation && showFix ? <ConnectionErrorDetails explanation={explanation} /> : null}
+        <Txt variant="faint">
+          {new Date(item.timestamp).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </Txt>
+      </View>
+      <Pressable
+        accessibilityLabel={`Remove ${item.title}`}
+        hitSlop={10}
+        onPress={() => actions.removeNotification(item.id)}
+      >
+        <Ionicons name="close" size={18} color={colors.textFaint} />
+      </Pressable>
+    </Card>
+  );
+}
+
 function NotificationCenter({
   visible,
   onClose,
@@ -115,7 +175,6 @@ function NotificationCenter({
   onClose: () => void;
 }) {
   const notifications = useStore((state) => state.notifications);
-  const router = useRouter();
   useEffect(() => {
     if (visible) actions.clearUnread();
   }, [visible]);
@@ -146,53 +205,9 @@ function NotificationCenter({
         />
         <ScrollView contentContainerStyle={styles.notificationList}>
           {notifications.length ? (
-            notifications.map((item) => {
-              const meta = severityMeta(item.type);
-              return (
-                <Card key={item.id} style={styles.notificationCard}>
-                  <View
-                    style={[styles.noticeIcon, { backgroundColor: meta.soft }]}
-                  >
-                    <Ionicons name={meta.icon} size={20} color={meta.color} />
-                  </View>
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <Txt variant="heading">{item.title}</Txt>
-                    {item.message ? (
-                      <Txt variant="muted">{item.message}</Txt>
-                    ) : null}
-                    {item.buttons?.length ? (
-                      <View style={styles.noticeButtons}>
-                        {item.buttons.map((button) => (
-                          <Button
-                            key={button.label}
-                            title={button.label}
-                            small
-                            variant="secondary"
-                            onPress={() => {
-                              onClose();
-                              openNotificationButton(router, button);
-                            }}
-                          />
-                        ))}
-                      </View>
-                    ) : null}
-                    <Txt variant="faint">
-                      {new Date(item.timestamp).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </Txt>
-                  </View>
-                  <Pressable
-                    accessibilityLabel={`Remove ${item.title}`}
-                    hitSlop={10}
-                    onPress={() => actions.removeNotification(item.id)}
-                  >
-                    <Ionicons name="close" size={18} color={colors.textFaint} />
-                  </Pressable>
-                </Card>
-              );
-            })
+            notifications.map((item) => (
+              <NotificationCard key={item.id} item={item} onClose={onClose} />
+            ))
           ) : (
             <EmptyState
               icon={

@@ -11,6 +11,7 @@
     "mobileClientContract.ts": "1f9e20edb7ca24115abcf845588ccc9320f5ecacc888e97e507ef413b8eae608",
     "pluginPresets.ts": "a6df58b908273c5fbb46a44f53b26c28d04426757b98b247127db675af611eb2",
     "pluginSignatures.ts": "6942f094d949ef33abd2bbc15f14b08de2129f2acf223bb73fe4c5405445dbb1",
+    "remotePermissionPolicy.ts": "ac2b2ecd5ea7c0dcf27b016661871914d2823e605f72426a9b5d151bfe1b281d",
     "profileCreation.ts": "2975cec7a97f0db261ae4a0929ca592e0ff70a783a061d5cfe8fb59d67beb402",
     "scriptKinds.ts": "dcdf2651140c4055be4db4eac3f3b5a53acbeb886389e3af9cf498c8b03ac517",
     "serverDetection.ts": "b744ed0f8e26a542c7871143d0d446b9aab71719ae97ef3e1ec1a793d4df8aa8",

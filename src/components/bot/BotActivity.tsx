@@ -25,7 +25,7 @@ const stateBadge = (state: BotActivitySnapshot["state"]) =>
     finished: { label: "Finished", color: colors.textMuted, bg: colors.surfaceAlt },
   })[state];
 
-/** What the BotMachine driving this bot is doing, mirroring the desktop Activity section. */
+/** What the plugin driving this bot is doing, mirroring the desktop Activity section. */
 export function BotActivity({ bot, client }: { bot: ActiveBot; client: JNbotClient }) {
   const [activity, setActivity] = useState<Activity | null>(null);
   const now = useNow(1000);
@@ -43,7 +43,7 @@ export function BotActivity({ bot, client }: { bot: ActiveBot; client: JNbotClie
       <EmptyState
         icon={<Ionicons name="git-network-outline" size={32} color={colors.textMuted} />}
         title="Nothing running"
-        subtitle="No BotMachine is running for this bot."
+        subtitle="No activity is running for this bot."
       />
     );
 

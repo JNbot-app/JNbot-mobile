@@ -1,72 +1,86 @@
 import React, { useState } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { useBackgroundPowerSetup } from "../background/BackgroundPowerSetup";
-import { explainConnectionError } from "../generated/client-contract/connectionErrors";
+import {
+  type ConnectionErrorExplanation,
+  explainConnectionError,
+} from "../generated/client-contract/connectionErrors";
 import { NativeIcon } from "./NativeIcon";
 import { Button, Txt } from "./ui";
-import { colors, font, radii, spacing } from "../theme/theme";
+import { colors, spacing } from "../theme/theme";
 
 const platform = Platform.OS === "ios" ? "ios" : "android";
 
-/** Plain-language explanation under a log line with a network error code (ENOTFOUND, ECONNRESET, ...). */
-export function ConnectionErrorHint({ message }: { message: string }) {
-  const explanation = explainConnectionError(message, platform);
-  if (!explanation) return null;
-  return <Hint explanation={explanation} />;
+export const explainError = (message: string) => explainConnectionError(message, platform);
+
+/** Toggle that reveals {@link ConnectionErrorDetails}. */
+export function HowToFixButton({
+  open,
+  onToggle,
+  label = "How to fix",
+}: {
+  open: boolean;
+  onToggle: () => void;
+  label?: string;
+}) {
+  return (
+    <Button
+      title={open ? "Hide fix" : label}
+      small
+      variant="secondary"
+      icon={<NativeIcon sf="lightbulb" material="lightbulb-outline" size={14} color={colors.info} />}
+      onPress={onToggle}
+    />
+  );
 }
 
-function Hint({ explanation }: { explanation: NonNullable<ReturnType<typeof explainConnectionError>> }) {
-  const [expanded, setExpanded] = useState(false);
+/** What the error means and what to try. */
+export function ConnectionErrorDetails({ explanation }: { explanation: ConnectionErrorExplanation }) {
   const power = useBackgroundPowerSetup();
   const showPowerAction =
     explanation.backgroundRelated && platform === "android" && power.state !== "complete";
 
   return (
-    <View style={styles.box}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        accessibilityLabel={`${explanation.title}. ${expanded ? "Hide" : "Show"} what this means`}
-        onPress={() => setExpanded((value) => !value)}
-        style={({ pressed }) => [styles.header, pressed && styles.pressed]}
-      >
-        <NativeIcon sf="lightbulb" material="lightbulb-outline" size={16} color={colors.info} />
-        <Txt variant="none" style={styles.title} numberOfLines={2}>
-          {explanation.title} <Txt variant="faint">({explanation.code})</Txt>
-        </Txt>
-        <NativeIcon
-          sf={expanded ? "chevron.up" : "chevron.down"}
-          material={expanded ? "expand-less" : "expand-more"}
-          size={16}
-          color={colors.textMuted}
+    <View style={styles.details}>
+      <Txt variant="muted">{explanation.summary}</Txt>
+      {explanation.steps.map((step) => (
+        <Txt key={step} variant="muted">• {step}</Txt>
+      ))}
+      {showPowerAction ? (
+        <Button
+          title="Allow background activity"
+          small
+          variant="secondary"
+          onPress={() => void power.requestBackgroundAccess()}
+          style={styles.action}
         />
-      </Pressable>
-      {expanded ? (
-        <View style={styles.details}>
-          <Txt variant="muted">{explanation.summary}</Txt>
-          {explanation.steps.map((step) => (
-            <Txt key={step} variant="muted">• {step}</Txt>
-          ))}
-          {showPowerAction ? (
-            <Button
-              title="Allow background activity"
-              small
-              variant="secondary"
-              onPress={() => void power.requestBackgroundAccess()}
-              style={styles.action}
-            />
-          ) : null}
-        </View>
       ) : null}
     </View>
   );
 }
 
+/** Plain-language explanation under a log line with a network error code (ENOTFOUND, ECONNRESET, ...). */
+export function ConnectionErrorHint({ message }: { message: string }) {
+  const [open, setOpen] = useState(false);
+  const explanation = explainError(message);
+  if (!explanation) return null;
+  return (
+    <View style={styles.hint}>
+      <View style={styles.row}>
+        <HowToFixButton
+          open={open}
+          onToggle={() => setOpen((value) => !value)}
+          label={`${explanation.title}: how to fix`}
+        />
+      </View>
+      {open ? <ConnectionErrorDetails explanation={explanation} /> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  box: { borderRadius: radii.md, backgroundColor: colors.infoSoft, borderCurve: "continuous" },
-  header: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md },
-  pressed: { opacity: 0.7 },
-  title: { flex: 1, fontSize: font.size.sm, fontWeight: font.weight.semibold, color: colors.text },
-  details: { gap: spacing.xs, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
+  hint: { gap: spacing.sm },
+  row: { flexDirection: "row" },
+  details: { gap: spacing.xs },
   action: { alignSelf: "flex-start", marginTop: spacing.xs },
 });

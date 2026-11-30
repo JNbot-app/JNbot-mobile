@@ -101,7 +101,6 @@ export interface JNbotRuntime {
   createPlugin(input: NewPluginInput): Promise<MacroInfo>;
   savePluginCode(pluginId: string, code: string): Promise<unknown>;
   savePluginInfo(info: MacroInfo): Promise<unknown>;
-  getPublicPlugins(): Promise<MacroInfo[]>;
   exportPortablePlugin(pluginId: string): Promise<PortablePluginPackage>;
   previewPluginImports(
     packages: (PortablePluginPackage | string)[],

@@ -59,7 +59,7 @@ export function ChainList({
         <EmptyState
           icon={<NativeIcon sf="link" material="link" size={40} color={colors.textFaint} />}
           title="No chains yet"
-          subtitle="A chain runs several scripts or plugins one after another on each account you select, so a whole routine happens hands-free."
+          subtitle="A chain runs a list of actions in order on each account you pick, so you can start a full routine with one tap."
           actionLabel="Create a chain"
           onAction={onCreate}
         />

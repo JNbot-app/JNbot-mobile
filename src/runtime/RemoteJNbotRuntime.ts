@@ -7,6 +7,8 @@ import {
   type Address,
 } from "../generated/client-contract/messaging/Address";
 import { Messenger } from "../generated/client-contract/messaging/Messenger";
+import { MessagingError } from "../generated/client-contract/messaging/Errors";
+import { frameRestriction, permitsRestriction } from "../generated/client-contract/remotePermissionPolicy";
 import { LLM_STREAM_EVENT, llmRequestOptions, type LlmStreamMessage } from "../generated/client-contract/llm";
 import type { ProfilePublication } from "../generated/client-contract/messaging/Protocol";
 import type {
@@ -86,14 +88,32 @@ function getNativeWebRTC(): WebRTCNativeModule {
   }
 }
 
-class DataChannelTransport implements EndpointTransport {
+/** Frame name for logs: `client:*` requests carry the real action or channel. */
+function describeFrame({ event, data }: TransportFrame["envelope"]) {
+  const payload = data as { event?: unknown; channel?: unknown } | undefined;
+  const action = payload?.event ?? payload?.channel;
+  return typeof action === "string" ? `${event} ${action}` : event;
+}
+
+export class DataChannelTransport implements EndpointTransport {
   private readonly receivers = new Set<(frame: TransportFrame) => void>();
 
+  /** `permissionMask` is the paired device's mask, or null until the desktop sends it. */
   constructor(
     private readonly sendRaw: (event: string, data: unknown) => void,
+    private readonly permissionMask: () => number | null = () => null,
   ) {}
 
   send(frame: TransportFrame) {
+    // The desktop refuses these anyway; never send what this device may not do.
+    const mask = this.permissionMask();
+    if (mask !== null && !permitsRestriction(mask, frameRestriction(frame.envelope))) {
+      const name = describeFrame(frame.envelope);
+      if (__DEV__) console.warn(`[DataChannelTransport] ${name} needs a permission this device lacks; gate the caller.`);
+      if (frame.envelope.type === "request")
+        throw new MessagingError(`This device may not use ${name}.`, "PERMISSION_DENIED");
+      return;
+    }
     try {
       this.sendRaw("messenger:frame", frame);
     } catch (error) {
@@ -444,13 +464,13 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
     );
   }
 
-  clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
+  async clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request<T>("client:action", BACKEND, { event, data }, llmRequestOptions(event));
   }
   subscribeClients<T = unknown>(event: string, listener: (data: T) => void) {
     return subscribeClients(this.messenger, event, listener);
   }
-  invoke<T = unknown>(channel: string, data?: unknown): Promise<T> {
+  async invoke<T = unknown>(channel: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request("client:invoke", BACKEND, { channel, data });
   }
   subscribeLlmStream(listener: (message: LlmStreamMessage) => void) {
@@ -490,15 +510,6 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
   }
   savePluginInfo(info: MacroInfo): Promise<unknown> {
     return savePluginInfo(this.requireMessenger(), info);
-  }
-
-  async getPublicPlugins(): Promise<MacroInfo[]> {
-    const result = await this.requireMessenger().request<any>(
-      "client:action",
-      BACKEND,
-      { event: "GET_PUBLIC_MACROS" },
-    );
-    return result?.macros ?? [];
   }
 
   async exportPortablePlugin(pluginId: string): Promise<PortablePluginPackage> {
@@ -846,8 +857,9 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
       if (event === "messenger:assigned" && typeof data === "number") {
         this.assignedAddress = data as Address;
         void this.messenger?.close();
-        this.transport = new DataChannelTransport((name, payload) =>
-          this.sendRaw(name, payload),
+        this.transport = new DataChannelTransport(
+          (name, payload) => this.sendRaw(name, payload),
+          () => this.bootstrap?.permissions?.permissionMask ?? null,
         );
         this.messenger = new Messenger(this.assignedAddress, this.transport);
         if (this.currentProfileId !== null) {

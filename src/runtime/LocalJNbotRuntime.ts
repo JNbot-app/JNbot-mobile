@@ -424,16 +424,16 @@ export class LocalJNbotRuntime implements JNbotRuntime {
     if (!this.messenger || this.address === null) return () => {};
     return this.messenger.sub(event, this.address, (data) => listener(data as T));
   }
-  clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
+  async clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request<T>("client:action", BACKEND, { event, data }, llmRequestOptions(event));
   }
   subscribeClients<T = unknown>(event: string, listener: (data: T) => void) {
     return subscribeClients(this.messenger, event, listener);
   }
-  invoke<T = unknown>(channel: string, data?: unknown) {
+  async invoke<T = unknown>(channel: string, data?: unknown) {
     return this.requireMessenger().request<T>("client:invoke", BACKEND, { channel, data });
   }
-  profileAction<T = unknown>(profileId: number, event: string, data?: unknown) {
+  async profileAction<T = unknown>(profileId: number, event: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request<T>(
       "client:profile-action",
       BACKEND,
@@ -469,14 +469,6 @@ export class LocalJNbotRuntime implements JNbotRuntime {
   }
   savePluginInfo(info: MacroInfo): Promise<unknown> {
     return savePluginInfo(this.requireMessenger(), info);
-  }
-  async getPublicPlugins() {
-    const result = await this.requireMessenger().request<any>(
-      "client:action",
-      BACKEND,
-      { event: "GET_PUBLIC_MACROS" },
-    );
-    return result?.macros ?? [];
   }
   async exportPortablePlugin(pluginId: string): Promise<PortablePluginPackage> {
     return this.requireMessenger().request("client:action", BACKEND, {

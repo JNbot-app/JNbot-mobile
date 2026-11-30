@@ -22,21 +22,21 @@ describe('BotDetailChrome', () => {
     expect(BOT_DETAIL_TABS.map((item) => item.label)).toEqual([
       'Info',
       'Chat',
-      'Activity',
       'Inventory',
       'Actions',
       'Move',
       'Map',
+      'Activity',
       'Triggers',
     ]);
     expect(BOT_DETAIL_TABS.map((item) => item.id)).toEqual([
       'info',
       'chat',
-      'activity',
       'inventory',
       'actions',
       'movement',
       'map',
+      'activity',
       'triggers',
     ]);
     expect(DEFAULT_BOT_DETAIL_TAB).toBe('chat');
