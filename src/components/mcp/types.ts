@@ -1,7 +1,7 @@
 import type { SFSymbol } from "expo-symbols";
 import type { MaterialIcons } from "@expo/vector-icons";
 import type { McpClientGrant } from "../../generated/client-contract/mcp";
-import type { McpPermissions } from "../../generated/client-contract/clientPermissions";
+import { defaultMcpPermissions, type McpPermissions } from "../../generated/client-contract/clientPermissions";
 
 export type PairingResult = {
   client: McpClientGrant;
@@ -16,7 +16,7 @@ export type ApprovalDecision = {
   profileKeys?: string[];
 };
 
-export type PermissionKey = "observe" | "control" | "code" | "plugins" | "profiles";
+export type PermissionKey = "observe" | "control" | "client" | "code" | "plugins" | "profiles";
 
 export type PermissionRow = {
   key: PermissionKey;
@@ -29,19 +29,13 @@ export type PermissionRow = {
 export const permissionRows: PermissionRow[] = [
   { key: "observe", title: "View bot data", description: "Status, world, inventory and run history", sf: "eye", material: "visibility" },
   { key: "control", title: "Control bots", description: "Move, chat, interact and manage inventory", sf: "bolt", material: "bolt" },
+  { key: "client", title: "Control Minecraft client", description: "Move, chat, record and replay in your live Minecraft window", sf: "desktopcomputer", material: "computer" },
   { key: "code", title: "Run code", description: "Execute reviewed JavaScript on an active bot", sf: "chevron.left.forwardslash.chevron.right", material: "code" },
   { key: "plugins", title: "Manage plugins", description: "Install, configure, start and stop plugins", sf: "puzzlepiece.extension", material: "extension" },
   { key: "profiles", title: "Manage profiles", description: "Create and edit profiles, gamemodes, ranks and alts", sf: "person.text.rectangle", material: "badge" },
 ];
 
-export const defaultPermissions: McpPermissions = {
-  enabled: true,
-  observe: "allow",
-  control: "allow",
-  code: "allow",
-  plugins: "allow",
-  profiles: "ask",
-};
+export const defaultPermissions: McpPermissions = { ...defaultMcpPermissions(), enabled: true };
 
 export const formatTime = (timestamp?: number): string => {
   if (!timestamp) return "Never used";

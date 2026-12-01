@@ -3,10 +3,12 @@ import { useRouter } from 'expo-router';
 import { NativeIcon } from '../NativeIcon';
 import { SectionHeader } from '../ui';
 import { InsetGroup, InsetRow, InsetRowIcon } from '../InsetGroup';
+import { useSurfaceExtensions } from '../../hooks/useExtensions';
 import { colors } from '../../theme/theme';
 
 export function DashboardTools() {
   const router = useRouter();
+  const { extensions: pages } = useSurfaceExtensions('page');
 
   return (
     <>
@@ -33,6 +35,19 @@ export function DashboardTools() {
           subtitle="Runtime, server, proxy, and app"
           onPress={() => router.push('/(app)/settings')}
         />
+        {pages?.map((page) => (
+          <InsetRow
+            key={page.pluginId}
+            separator
+            leading={
+              <InsetRowIcon>
+                <NativeIcon sf="puzzlepiece.extension" material="extension" size={20} color={colors.textMuted} />
+              </InsetRowIcon>
+            }
+            title={page.title}
+            onPress={() => router.push({ pathname: '/(app)/extension/[pluginId]', params: { pluginId: page.pluginId } })}
+          />
+        ))}
       </InsetGroup>
     </>
   );
