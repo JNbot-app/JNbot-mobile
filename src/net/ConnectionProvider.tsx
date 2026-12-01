@@ -198,7 +198,12 @@ export function ConnectionProvider({
             console.warn("[ConnectionProvider] failed to resync profile snapshot", err);
           }
         } else {
-          await selectProfile(selected);
+          // A slow profile start (e.g. a cold embedded Node) must not tear
+          // down a connected runtime: fall back to the profile picker.
+          await selectProfile(selected).catch((err) => {
+            console.warn("[ConnectionProvider] failed to select saved profile", err);
+            actions.clearProfileSelection();
+          });
         }
       } else if (available.length > 0) {
         actions.clearProfileSelection();
