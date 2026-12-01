@@ -11,7 +11,7 @@ import { Screen } from '../../../src/components/Screen';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { Button, Card, EmptyState, StatusDot, Txt } from '../../../src/components/ui';
+import { Button, Card, EmptyState, SectionHeader, StatusDot, Txt } from '../../../src/components/ui';
 import { AltHeroCard } from '../../../src/components/alt/AltHeroCard';
 import { AltKpiGrid } from '../../../src/components/alt/AltKpiGrid';
 import { AltRanksCard } from '../../../src/components/alt/AltRanksCard';
@@ -19,7 +19,7 @@ import { AltGkitsCard } from '../../../src/components/alt/AltGkitsCard';
 import { AltDetailsCard } from '../../../src/components/alt/AltDetailsCard';
 import { ExtensionOptionsButton } from '../../../src/components/uiExtension/ExtensionOptionsButton';
 import { ExtensionSurface } from '../../../src/components/uiExtension/ExtensionSurface';
-import { useExtensionSurfaces } from '../../../src/hooks/useExtensionSurfaces';
+import { useSurfaceExtensions } from '../../../src/hooks/useExtensions';
 import { useClient } from '../../../src/net/ConnectionProvider';
 import {
   selectCanUseAccounts,
@@ -53,8 +53,10 @@ export default function AltOverviewScreen() {
   const canJoin = canUseAccounts && canUseActiveBots && canUseScripts && useStore((s) => s.capabilities.includes('scripts'));
   const stats = useStore((s) => s.stats);
 
-  const extension = useExtensionSurfaces();
-  const hasPlayerView = Boolean(extension.surfaces?.includes('player'));
+  const extension = useSurfaceExtensions('player');
+  const hasPlayerView = Boolean(extension.extensions?.length);
+  // One extension's options sit in the header; several each get a titled section.
+  const single = extension.extensions?.length === 1 ? extension.extensions[0] : undefined;
   const extensionProps = useMemo(() => ({ username }), [username]);
   const [deleting, setDeleting] = useState(false);
   const [joining, setJoining] = useState(false);
@@ -213,12 +215,19 @@ export default function AltOverviewScreen() {
     );
   }
 
-  if (!alt && (extension.surfaces === null || hasPlayerView)) {
+  const playerViews = (extension.extensions ?? []).map((item) => (
+    <View key={item.pluginId}>
+      {!single ? <SectionHeader title={item.title} right={<ExtensionOptionsButton extension={item} />} /> : null}
+      <ExtensionSurface profileKey={extension.profileKey} pluginId={item.pluginId} surface="player" props={extensionProps} />
+    </View>
+  ));
+
+  if (!alt && (extension.extensions === null || hasPlayerView)) {
     return (
-      <Screen back onBack={goBack} edges={ALL_EDGES} title={username} right={hasPlayerView ? <ExtensionOptionsButton /> : undefined}>
+      <Screen back onBack={goBack} edges={ALL_EDGES} title={username} right={single ? <ExtensionOptionsButton extension={single} /> : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {hasPlayerView ? (
-            <ExtensionSurface profileKey={extension.profileKey} surface="player" props={extensionProps} />
+            playerViews
           ) : (
             <ActivityIndicator style={styles.loading} color={colors.textMuted} />
           )}
@@ -268,21 +277,21 @@ export default function AltOverviewScreen() {
       onBack={goBack}
       edges={ALL_EDGES}
       title={alt.username}
-      right={hasPlayerView ? <ExtensionOptionsButton /> : undefined}
+      right={single ? <ExtensionOptionsButton extension={single} /> : undefined}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {extension.surfaces === null ? (
+        {extension.extensions === null ? (
           <Card style={styles.loadingCard}>
             <ActivityIndicator color={colors.textMuted} />
           </Card>
         ) : hasPlayerView ? (
           <>
             {liveBanner}
-            {/* The profile's UI extension replaces the built-in overview */}
-            <ExtensionSurface profileKey={extension.profileKey} surface="player" props={extensionProps} />
+            {/* The profile's UI extensions replace the built-in overview */}
+            {playerViews}
           </>
         ) : (
           <>

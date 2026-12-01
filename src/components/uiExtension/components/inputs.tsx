@@ -7,7 +7,7 @@ import { SegmentedTabs } from "../../SegmentedTabs";
 import { Button as UiButton, Txt } from "../../ui";
 import { colors, font, radii, spacing } from "../../../theme/theme";
 import { InlineChildren, UiViewContext, textOf, useHandler, type UiComponentProps } from "../UiView";
-import { icon, options, str } from "./style";
+import { icon, num, options, str } from "./style";
 
 /** Runs a handler and shows its error. */
 function useAction(value: UiPropValue | undefined) {
@@ -113,6 +113,72 @@ export function Input({ p }: UiComponentProps) {
   );
 }
 
+const clamp = (value: number, min?: number, max?: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
+
+export function NumberInput({ p }: UiComponentProps) {
+  const onChange = useAction(p.onChange);
+  const [text, setText] = useLocal(num(p.value) == null ? "" : String(num(p.value)));
+  const commit = () => {
+    const parsed = Number(text.replace(",", "."));
+    const next = text.trim() && Number.isFinite(parsed) ? clamp(parsed, num(p.min), num(p.max)) : null;
+    setText(next == null ? "" : String(next));
+    onChange?.(next);
+  };
+  return (
+    <View style={[styles.input, !p.block && styles.inline]}>
+      {str(p.prefix) ? <Txt variant="muted">{str(p.prefix)}</Txt> : null}
+      <TextInput
+        value={text}
+        placeholder={str(p.placeholder)}
+        placeholderTextColor={colors.textFaint}
+        editable={!p.disabled}
+        keyboardType="decimal-pad"
+        returnKeyType="done"
+        style={styles.inputText}
+        onChangeText={setText}
+        onEndEditing={commit}
+      />
+      {str(p.suffix) ? <Txt variant="muted">{str(p.suffix)}</Txt> : null}
+    </View>
+  );
+}
+
+const THUMB = 22;
+
+export function Slider({ p }: UiComponentProps) {
+  const onChange = useAction(p.onChange);
+  const min = num(p.min) ?? 0;
+  const max = Math.max(min, num(p.max) ?? 100);
+  const step = num(p.step) || 1;
+  const [value, setValue] = useLocal(clamp(num(p.value) ?? min, min, max));
+  const [width, setWidth] = useState(0);
+  const latest = useRef(value);
+  latest.current = value;
+  const valueAt = (x: number) => clamp(min + Math.round(((x / (width || 1)) * (max - min)) / step) * step, min, max);
+  const move = (x: number) => setValue((latest.current = valueAt(x)));
+  const percent = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  return (
+    <View style={styles.slider}>
+      <View
+        style={styles.sliderTrack}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+        onStartShouldSetResponder={() => !p.disabled}
+        onMoveShouldSetResponder={() => !p.disabled}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={(event) => move(event.nativeEvent.locationX)}
+        onResponderMove={(event) => move(event.nativeEvent.locationX)}
+        onResponderRelease={() => onChange?.(latest.current)}
+      >
+        <View pointerEvents="none" style={styles.sliderRail}>
+          <View style={[styles.sliderFill, { width: `${percent}%` }]} />
+        </View>
+        <View pointerEvents="none" style={[styles.sliderThumb, { left: `${percent}%`, opacity: p.disabled ? 0.5 : 1 }]} />
+      </View>
+      <Txt variant="muted" style={styles.sliderValue}>{value}</Txt>
+    </View>
+  );
+}
+
 export function Select({ p }: UiComponentProps) {
   const onChange = useAction(p.onChange);
   const [value, setValue] = useLocal(p.value);
@@ -181,5 +247,21 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   inputText: { flex: 1, paddingVertical: spacing.sm, color: colors.text, fontSize: font.size.base },
+  inline: { alignSelf: "flex-start", minWidth: 120 },
+  slider: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  sliderTrack: { flex: 1, height: THUMB + spacing.md, justifyContent: "center" },
+  sliderRail: { height: 4, borderRadius: radii.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
+  sliderFill: { height: "100%", backgroundColor: colors.primary },
+  sliderThumb: {
+    position: "absolute",
+    width: THUMB,
+    height: THUMB,
+    marginLeft: -THUMB / 2,
+    borderRadius: THUMB / 2,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
+  sliderValue: { minWidth: 32, textAlign: "right", fontVariant: ["tabular-nums"] },
   switch: { flexDirection: "row", alignItems: "center", gap: spacing.md },
 });

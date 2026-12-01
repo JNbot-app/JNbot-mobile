@@ -20,14 +20,16 @@ type State =
 
 let nextMount = 0;
 
-/** One view of the profile's UI extension. Mirrors the desktop `ExtensionSurface`. */
+/** One view of a profile's UI extension. Mirrors the desktop `ExtensionSurface`. */
 export function ExtensionSurface({
   profileKey,
+  pluginId,
   surface,
   props,
   fallback = null,
 }: {
   profileKey: string;
+  pluginId: string;
   surface: UiSurface;
   props?: Record<string, unknown>;
   fallback?: React.ReactNode;
@@ -36,7 +38,7 @@ export function ExtensionSurface({
   const router = useRouter();
   const { showMessage } = useFeedback();
   const propsKey = JSON.stringify(props ?? {});
-  const cacheKey = `${profileKey}\0${surface}\0${propsKey}`;
+  const cacheKey = `${profileKey}\0${pluginId}\0${surface}\0${propsKey}`;
   const cachedState = (): State => {
     const tree = renderCache.get(cacheKey);
     return tree === undefined ? { status: "loading" } : { status: "ready", tree };
@@ -74,7 +76,7 @@ export function ExtensionSurface({
     setState(cachedState());
     const { result, unmount } = mountSurface(
       client,
-      { mountId: id, profileKey, surface, props: JSON.parse(propsKey), platform: "mobile" },
+      { mountId: id, profileKey, pluginId, surface, props: JSON.parse(propsKey), platform: "mobile" },
       {
         render: (rendered) => {
           if (rendered.error !== undefined) {
@@ -98,7 +100,7 @@ export function ExtensionSurface({
       active = false;
       unmount();
     };
-  }, [client, profileKey, surface, propsKey, attempt]);
+  }, [client, profileKey, pluginId, surface, propsKey, attempt]);
 
   const context = useMemo<UiViewContextValue>(
     () => ({

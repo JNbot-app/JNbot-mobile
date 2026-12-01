@@ -12,6 +12,7 @@ import { AutomationItemCard } from "../../../src/components/automation/Automatio
 import { AutomationTabs } from "../../../src/components/automation/AutomationTabs";
 import { useAutomationDrawer } from "../../../src/components/automation/AutomationDrawer";
 import { useProfileScriptInfos, type ProfileScriptInfo } from "../../../src/hooks/useProfileScriptInfos";
+import { setExtensionEnabled } from "../../../src/hooks/useExtensions";
 import {
   selectCanUsePlugins,
   selectCanUseScripts,
@@ -226,6 +227,7 @@ export default function Automation() {
     if (!client) throw new Error('Connect to a runtime first.');
     const plugin = await client.createPlugin(input);
     if (folder !== '__all__' && folder !== '__none__') moveToFolder(plugin, folder);
+    if (input.scriptType === 'profileUi') void setExtensionEnabled(client, plugin.pluginId, true);
     setNewPluginOpen(false);
     void openPlugin(plugin, 'details');
   }, [client, folder, moveToFolder, openPlugin]);

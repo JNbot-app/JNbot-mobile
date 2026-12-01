@@ -32,7 +32,7 @@ export type NewPluginInput = {
   name: string;
   description: string;
   language: "js" | "ts";
-  scriptType: "script" | "action";
+  scriptType: "script" | "action" | "profileUi";
 };
 
 export type ServerStatus = { version?: string; online?: number; max?: number; favicon?: string };

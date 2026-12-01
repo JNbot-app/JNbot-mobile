@@ -3,23 +3,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } fro
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import textures from "../../generated/inventory-textures.json";
-
-const textureMap = textures as Record<string, string>;
-const textureSourceCache = new Map<string, { uri: string }>();
-
-function getTextureSource(name?: string): { uri: string } | undefined {
-  if (!name) return undefined;
-  const key = name.replace(/^minecraft:/, "");
-  const uri = textureMap[key];
-  if (!uri) return undefined;
-  let source = textureSourceCache.get(key);
-  if (!source) {
-    source = { uri };
-    textureSourceCache.set(key, source);
-  }
-  return source;
-}
+import { getTextureSource } from "./itemTextures";
 import {
   inventorySections,
   itemAbbreviation,

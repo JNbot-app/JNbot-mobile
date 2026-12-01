@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View, type FlexStyle } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { elementProp } from "../../../generated/client-contract/uiExtension";
 import { SegmentedTabs } from "../../SegmentedTabs";
 import { Card as UiCard, Txt } from "../../ui";
@@ -84,6 +85,35 @@ export function Tabs({ p }: UiComponentProps) {
   );
 }
 
+/** Expandable sections. */
+export function Collapse({ p }: UiComponentProps) {
+  const items = records(p.items).filter((item) => str(item.key));
+  const [open, setOpen] = useState<string[]>(() =>
+    Array.isArray(p.defaultActiveKey) ? p.defaultActiveKey.map((key) => str(key)) : str(p.defaultActiveKey) ? [str(p.defaultActiveKey)] : [],
+  );
+  const toggle = (key: string) =>
+    setOpen((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : p.accordion ? [key] : [...keys, key]));
+  return (
+    <View>
+      {items.map((item, i) => {
+        const key = str(item.key);
+        const expanded = open.includes(key);
+        const extra = elementProp(item.extra);
+        return (
+          <View key={key} style={i > 0 && styles.collapseDivider}>
+            <Pressable onPress={() => toggle(key)} style={styles.collapseHeader}>
+              <Ionicons name={expanded ? "chevron-down" : "chevron-forward"} size={14} color={colors.textMuted} />
+              <Txt style={styles.flex} numberOfLines={1}>{str(item.label, key)}</Txt>
+              {extra && <NodeView node={extra} />}
+            </Pressable>
+            {expanded && <View style={styles.collapseBody}><NodeView node={elementProp(item.children)} /></View>}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export function Divider({ c }: UiComponentProps) {
   return (
     <View style={styles.divider}>
@@ -99,6 +129,9 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   flex: { flex: 1 },
+  collapseHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm },
+  collapseBody: { paddingBottom: spacing.sm },
+  collapseDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
   divider: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginVertical: spacing.xs },
   line: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
 });

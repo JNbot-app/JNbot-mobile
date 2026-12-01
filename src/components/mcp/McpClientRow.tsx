@@ -4,10 +4,7 @@ import type { McpClientGrant } from "../../generated/client-contract/mcp";
 import { Badge, Txt } from "../ui";
 import { NativeIcon } from "../NativeIcon";
 import { colors, radii, spacing } from "../../theme/theme";
-import { defaultPermissions, formatTime, permissionRows, profileCount } from "./types";
-
-const policyColor = (policy: string) =>
-  policy === "allow" ? colors.success : policy === "ask" ? colors.warning : colors.textFaint;
+import { accessSummary, defaultPermissions, formatTime, permissionRows, profileCount } from "./types";
 
 /** A connected AI client: when it was last active, what it may use, tap to manage. */
 export function McpClientRow({ client, onPress }: { client: McpClientGrant; onPress: (client: McpClientGrant) => void }) {
@@ -28,11 +25,7 @@ export function McpClientRow({ client, onPress }: { client: McpClientGrant; onPr
           {client.revokedAt ? <Badge label="Revoked" color={colors.danger} bg={colors.dangerSoft} /> : null}
         </View>
         <Txt variant="faint" numberOfLines={1}>{formatTime(client.lastActivityAt)} · {profileCount(client.profileKeys)}</Txt>
-        <View style={styles.policies} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {permissionRows.map(({ key, sf, material }) => (
-            <NativeIcon key={key} sf={sf} material={material} size={14} color={policyColor(permissions[key])} />
-          ))}
-        </View>
+        <Txt variant="faint" numberOfLines={1}>{accessSummary(permissionRows.map(({ key }) => permissions[key]))}</Txt>
       </View>
       <NativeIcon sf="chevron.right" material="chevron-right" size={17} color={colors.textFaint} />
     </Pressable>
@@ -43,5 +36,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 64, marginHorizontal: -spacing.lg, marginVertical: -spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   icon: { width: 40, height: 40, borderRadius: radii.md, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: colors.primarySoft },
   title: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  policies: { flexDirection: "row", gap: spacing.sm, marginTop: 2 },
 });

@@ -150,7 +150,8 @@ export type Reminder = Cooldown;
 
 export interface SettingsObj {
   scripts: { gamemode?: string; chains?: Record<string, Chain> } & Record<string, any>;
-  pluginData?: Record<string, { pinned: boolean }>;
+  /** `extension` turns a UI extension on (or the profile's own one off) for this profile. */
+  pluginData?: Record<string, { pinned: boolean; extension?: boolean }>;
   reminders: Cooldown[];
   cooldowns?: Cooldown[];
   triggers: Trigger[];
@@ -236,8 +237,8 @@ export interface JNdataDataSection {
   icon: string | null;
   onlineMode?: boolean;
   scripts?: ProfilePluginReference[];
-  /** Profile UI plugin reference; rendered on the account screen. */
-  profileUiAction?: unknown;
+  /** The profile's own UI extensions. */
+  profileUiActions?: { pluginId: string }[];
   disallowedPlugins?: string[];
 }
 

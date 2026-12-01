@@ -2,16 +2,19 @@ import React from 'react';
 import { ExtensionOptionsButton } from '../uiExtension/ExtensionOptionsButton';
 import { ExtensionSurface } from '../uiExtension/ExtensionSurface';
 import { SectionHeader } from '../ui';
-import { useExtensionSurfaces } from '../../hooks/useExtensionSurfaces';
+import { useSurfaceExtensions } from '../../hooks/useExtensions';
 
-/** The active profile's own dashboard section, when its UI extension has one. */
+/** A dashboard section per UI extension of the active profile that has one. */
 export function DashboardExtension() {
-  const { profileKey, name, surfaces } = useExtensionSurfaces();
-  if (!surfaces?.includes('dashboard')) return null;
+  const { profileKey, extensions } = useSurfaceExtensions('dashboard');
   return (
     <>
-      <SectionHeader title={name || 'Profile'} right={<ExtensionOptionsButton />} />
-      <ExtensionSurface profileKey={profileKey} surface="dashboard" />
+      {extensions?.map((extension) => (
+        <React.Fragment key={extension.pluginId}>
+          <SectionHeader title={extension.title} right={<ExtensionOptionsButton extension={extension} />} />
+          <ExtensionSurface profileKey={profileKey} pluginId={extension.pluginId} surface="dashboard" />
+        </React.Fragment>
+      ))}
     </>
   );
 }

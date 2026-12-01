@@ -10,6 +10,7 @@ import { colors, font, radii, spacing } from '../../theme/theme';
 const TYPES = [
   { label: 'Plugin', value: 'script', description: 'A full script that runs on its own.' },
   { label: 'Action', value: 'action', description: 'A short script you run while a bot is online.' },
+  { label: 'UI extension', value: 'profileUi', description: 'Adds views to the dashboard, bot panel and player profile.' },
 ];
 const LANGUAGES = [{ label: 'JavaScript', value: 'js' }, { label: 'TypeScript', value: 'ts' }];
 

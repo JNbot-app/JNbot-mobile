@@ -23,7 +23,7 @@ import {
 import { ChatMessage, ChatPartSheet, useChatClickHandler } from "../../../src/components/bot/ChatMessage";
 import { ExtensionOptionsButton } from "../../../src/components/uiExtension/ExtensionOptionsButton";
 import { ExtensionSurface } from "../../../src/components/uiExtension/ExtensionSurface";
-import { useExtensionSurfaces } from "../../../src/hooks/useExtensionSurfaces";
+import { useSurfaceExtensions } from "../../../src/hooks/useExtensions";
 import { MinecraftInventory } from "../../../src/components/bot/MinecraftInventory";
 import { BotWorldMap } from "../../../src/components/bot/BotWorldMap";
 import { BotTriggers } from "../../../src/components/bot/BotTriggers";
@@ -113,12 +113,12 @@ export default function BotDetail() {
       setTab(initialTab);
     }
   }, [initialTab]);
-  const extension = useExtensionSurfaces();
-  const extensionTabs = useMemo(() => {
-    if (!extension.surfaces?.includes("bot")) return [];
-    const data = jndata?.data?.[profileKey ?? ""];
-    return [{ id: "profile" as const, label: data?.shortName || data?.name || "Profile" }];
-  }, [extension.surfaces, jndata, profileKey]);
+  const extension = useSurfaceExtensions("bot");
+  const extensionTabs = useMemo(
+    () => (extension.extensions ?? []).map((item) => ({ id: `ext:${item.pluginId}` as const, label: item.title })),
+    [extension.extensions],
+  );
+  const tabExtension = extension.extensions?.find((item) => tab === `ext:${item.pluginId}`);
   const extensionProps = useMemo(() => (bot ? { username: bot.username, botId: bot.botId } : undefined), [bot?.username, bot?.botId]);
   const [message, setMessage] = useState("");
   const [scriptActions, setScriptActions] = useState<ScriptAction[]>([]);
@@ -351,13 +351,18 @@ export default function BotDetail() {
               />
             ) : null}
             {tab === "info" ? <Info bot={bot} info={info} /> : null}
-            {tab === "profile" && extensionProps ? (
-              <>
+            {tabExtension && extensionProps ? (
+              <React.Fragment key={tabExtension.pluginId}>
                 <View style={styles.extensionBar}>
-                  <ExtensionOptionsButton />
+                  <ExtensionOptionsButton extension={tabExtension} />
                 </View>
-                <ExtensionSurface profileKey={extension.profileKey} surface="bot" props={extensionProps} />
-              </>
+                <ExtensionSurface
+                  profileKey={extension.profileKey}
+                  pluginId={tabExtension.pluginId}
+                  surface="bot"
+                  props={extensionProps}
+                />
+              </React.Fragment>
             ) : null}
           </ScrollView>
         )}

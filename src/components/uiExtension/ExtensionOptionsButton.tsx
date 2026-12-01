@@ -1,18 +1,18 @@
 import React from "react";
 import { useRouter } from "expo-router";
+import type { UiExtensionInfo } from "../../generated/client-contract/uiExtension";
 import { rememberExtensionOptions } from "../../features/extensionOptions";
-import { useExtensionSurfaces } from "../../hooks/useExtensionSurfaces";
 import { colors } from "../../theme/theme";
 import { NativeIcon } from "../NativeIcon";
 import { IconButton } from "../ui";
 
-/** Opens the options of the active profile's UI extension; hidden when it has none. Mirrors the desktop button. */
-export function ExtensionOptionsButton() {
+/** Opens the options of a UI extension; hidden when it has none. Mirrors the desktop button. */
+export function ExtensionOptionsButton({ extension }: { extension: UiExtensionInfo }) {
   const router = useRouter();
-  const { pluginId, name, config } = useExtensionSurfaces();
-  if (!pluginId || !config) return null;
+  const { pluginId, title, config } = extension;
+  if (!config) return null;
   const open = () => {
-    rememberExtensionOptions({ pluginId, name: name || "Options", config });
+    rememberExtensionOptions({ pluginId, name: title, config });
     router.push({ pathname: "/(app)/extension-options", params: { pluginId } });
   };
   return (

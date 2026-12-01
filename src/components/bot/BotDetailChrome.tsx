@@ -18,8 +18,8 @@ export type BotDetailTab =
   | 'map'
   | 'activity'
   | 'triggers'
-  /** The profile's UI extension, when it has a bot view. */
-  | 'profile';
+  /** A UI extension's bot view: `ext:<pluginId>`. */
+  | `ext:${string}`;
 
 export const DEFAULT_BOT_DETAIL_TAB: BotDetailTab = 'chat';
 

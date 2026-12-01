@@ -9,6 +9,8 @@ import {
 } from "../../../generated/client-contract/uiExtension";
 import { Badge, EmptyState, Txt } from "../../ui";
 import { MCAvatar } from "../../MCAvatar";
+import { Image as ExpoImage } from "expo-image";
+import { getTextureSource } from "../../bot/itemTextures";
 import { colors, font, isDarkTheme, radii, spacing } from "../../../theme/theme";
 import { Children, InlineChildren, NodeView, UiViewContext, textOf, useHandler, type UiComponentProps } from "../UiView";
 import { icon, num, records, str, toneBackground, toneColor } from "./style";
@@ -135,6 +137,39 @@ export function Details({ p }: UiComponentProps) {
   );
 }
 
+/** Compact rows: an icon, a title, a description and something on the right. */
+export function List({ p }: UiComponentProps) {
+  const onClick = useHandler(p.onClick);
+  const items = records(p.items);
+  if (!items.length) return p.empty ? <Txt variant="muted">{str(p.empty)}</Txt> : null;
+  return (
+    <View>
+      {items.map((item, i) => {
+        const key = str(item.key) || String(i);
+        const lead = elementProp(item.icon);
+        const extra = elementProp(item.extra);
+        return (
+          <Pressable
+            key={key}
+            disabled={!onClick}
+            onPress={() => onClick?.(key)}
+            style={({ pressed }) => [styles.listRow, i > 0 && styles.listDivider, pressed && { backgroundColor: colors.surfaceHover }]}
+          >
+            {lead ? <NodeView node={lead} /> : icon(item.icon, colors.textMuted, 16)}
+            <View style={styles.flex}>
+              <Cell value={item.title} />
+              {item.description != null && (
+                <Txt variant="muted" numberOfLines={1}>{elementProp(item.description) ? <NodeView node={elementProp(item.description)!} /> : str(item.description)}</Txt>
+              )}
+            </View>
+            {extra ? <NodeView node={extra} /> : item.extra != null && <Txt variant="muted">{str(item.extra)}</Txt>}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 /** Rows as a list; wide tables scroll sideways. */
 export function Table({ p }: UiComponentProps) {
   const onRowClick = useHandler(p.onRowClick);
@@ -241,7 +276,54 @@ export function Tooltip({ c }: UiComponentProps) {
   return <Children nodes={c} />;
 }
 
+const ALERT_ICONS: Record<string, string> = { success: "check", info: "info", warning: "warning", error: "close" };
+
+export function Alert({ p }: UiComponentProps) {
+  const tone = ["success", "info", "warning", "error"].includes(str(p.tone)) ? str(p.tone) : "info";
+  const toneName = tone === "error" ? "danger" : tone;
+  const color = toneColor(toneName) ?? colors.info;
+  const description = str(p.description);
+  return (
+    <View style={[styles.alert, { backgroundColor: toneBackground(toneName) }]}>
+      {p.showIcon !== false && icon(ALERT_ICONS[tone], color, 16)}
+      <View style={styles.flex}>
+        <Txt style={{ fontWeight: description ? font.weight.semibold : undefined }}>{str(p.message)}</Txt>
+        {description ? <Txt variant="muted">{description}</Txt> : null}
+      </View>
+    </View>
+  );
+}
+
+export function McItem({ p }: UiComponentProps) {
+  const name = str(p.name).trim().toLowerCase().replace(/^minecraft:/, "");
+  if (!name) return null;
+  const size = Math.min(64, Math.max(16, num(p.size) ?? 28));
+  const count = num(p.count);
+  const label = str(p.label);
+  const source = getTextureSource(name);
+  const glyph = (
+    <View style={[styles.item, { width: size, height: size }]}>
+      {source ? (
+        <ExpoImage source={source} contentFit="contain" style={{ width: size - 4, height: size - 4 }} accessibilityLabel={label || name} />
+      ) : (
+        <Txt variant="faint" style={{ fontSize: Math.max(10, Math.round(size * 0.4)) }}>?</Txt>
+      )}
+      {count != null && count > 1 && <Txt style={styles.itemCount}>{Math.round(count)}</Txt>}
+    </View>
+  );
+  if (!label) return glyph;
+  return (
+    <View style={styles.row}>
+      {glyph}
+      <Txt>{label}</Txt>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  alert: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.md, borderRadius: radii.md },
+  item: { alignItems: "center", justifyContent: "center", borderRadius: radii.sm, backgroundColor: colors.surfaceAlt },
+  itemCount: { position: "absolute", right: 1, bottom: 0, fontSize: 10, fontWeight: font.weight.bold, lineHeight: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   flex: { flex: 1 },
   stat: { gap: spacing.xs },
@@ -253,5 +335,7 @@ const styles = StyleSheet.create({
   detailValue: { flexShrink: 1, alignItems: "flex-end" },
   tableRow: { flexDirection: "row", gap: spacing.sm, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSubtle },
   tableHead: { paddingTop: 0 },
+  listRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm },
+  listDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.borderSubtle },
   more: { alignItems: "center", paddingVertical: spacing.sm },
 });

@@ -35,6 +35,7 @@ import {
 import { useClient } from '../../net/ConnectionProvider';
 import { useCommands } from '../../hooks/useCommands';
 import { usePluginPin } from '../../hooks/usePluginPin';
+import { useExtensionToggle } from '../../hooks/useExtensions';
 import { useOpenShareLink, useShareActions } from '../../features/shares';
 import {
   actions,
@@ -378,6 +379,7 @@ function AutomationDrawer({
   const canUsePlugins = useStore(selectCanUsePlugins);
   const canUseAccounts = useStore(selectCanUseAccounts);
   const { isPinned, togglePin } = usePluginPin(plugin?.pluginId);
+  const extension = useExtensionToggle(plugin?.pluginId);
   const { local: canShare } = useShareActions();
   const openShareLink = useOpenShareLink();
   const router = useRouter();
@@ -619,26 +621,43 @@ function AutomationDrawer({
                 ) : null}
               </View>
             ) : null}
-            <Button
-              title={buttonTitle}
-              variant={running ? 'danger' : 'primary'}
-              disabled={
-                running
-                  ? !canUseScripts
-                  : loading || (descriptor ? !descriptor.allowed : false) || !canUseScripts || !canUseAccounts
-              }
-              loading={loading}
-              full
-              icon={
-                <NativeIcon
-                  sf={running ? 'stop.fill' : 'play.fill'}
-                  material={running ? 'stop' : 'play-arrow'}
-                  size={18}
-                  color={running ? colors.danger : colors.primaryOn}
-                />
-              }
-              onPress={running ? onStop : () => onRun()}
-            />
+            {plugin.scriptType === 'profileUi' ? (
+              <Button
+                title={extension.enabled ? 'Hide on this profile' : 'Show on this profile'}
+                variant={extension.enabled ? 'secondary' : 'primary'}
+                full
+                icon={
+                  <NativeIcon
+                    sf={extension.enabled ? 'eye.slash' : 'eye'}
+                    material={extension.enabled ? 'visibility-off' : 'visibility'}
+                    size={18}
+                    color={extension.enabled ? colors.text : colors.primaryOn}
+                  />
+                }
+                onPress={() => void extension.toggle()}
+              />
+            ) : (
+              <Button
+                title={buttonTitle}
+                variant={running ? 'danger' : 'primary'}
+                disabled={
+                  running
+                    ? !canUseScripts
+                    : loading || (descriptor ? !descriptor.allowed : false) || !canUseScripts || !canUseAccounts
+                }
+                loading={loading}
+                full
+                icon={
+                  <NativeIcon
+                    sf={running ? 'stop.fill' : 'play.fill'}
+                    material={running ? 'stop' : 'play-arrow'}
+                    size={18}
+                    color={running ? colors.danger : colors.primaryOn}
+                  />
+                }
+                onPress={running ? onStop : () => onRun()}
+              />
+            )}
             {running ? (
               <Button
                 title="Run another instance"
