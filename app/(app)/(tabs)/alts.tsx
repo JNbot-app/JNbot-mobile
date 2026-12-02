@@ -1,7 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  FlatList,
   KeyboardAvoidingView,
   ListRenderItem,
   Modal,
@@ -11,11 +10,10 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { List } from '../../../src/components/List';
 import * as Haptics from 'expo-haptics';
 import { Screen } from '../../../src/components/Screen';
-import { AddButton, Button, EmptyState, IconButton, StatusDot, Txt } from '../../../src/components/ui';
+import { DisclosureChevron, EmptyState, IconButton, StatusDot, Txt } from '../../../src/components/ui';
 import { MCAvatar } from '../../../src/components/MCAvatar';
 import { SearchField } from '../../../src/components/SearchField';
 import { NativeIcon } from '../../../src/components/NativeIcon';
@@ -103,7 +101,7 @@ export default function Alts() {
     return (
       <Screen tabBar title="Accounts" subtitle="Your accounts">
         <EmptyState
-          icon={<Ionicons name="lock-closed-outline" size={32} color={colors.textFaint} />}
+          icon={<NativeIcon sf="lock" material="lock-outline" size={32} color={colors.textFaint} />}
           title="Accounts Disabled"
           subtitle="Your access link does not have permission to view or manage accounts."
         />
@@ -113,18 +111,17 @@ export default function Alts() {
 
   return (
     <Screen
+      tabBar
       title="Accounts"
       subtitle={`${alts.length} Minecraft account${alts.length === 1 ? '' : 's'}`}
       right={canManage ? (
-        <>
-          <IconButton accessibilityLabel="Import accounts" bg="transparent" onPress={() => setImportOpen(true)}>
-            <NativeIcon sf="square.and.arrow.down" material="download" size={21} color={colors.text} />
-          </IconButton>
-          <AddButton accessibilityLabel="Add account" onPress={() => router.push('/(app)/alt/editor')} />
-        </>
+        <IconButton accessibilityLabel="Import accounts" bg="transparent" onPress={() => setImportOpen(true)}>
+          <NativeIcon sf="square.and.arrow.down" material="download" size={21} color={colors.text} />
+        </IconButton>
       ) : undefined}
+      add={canManage ? { label: 'Add account', onPress: () => router.push('/(app)/alt/editor') } : undefined}
     >
-      <FlatList
+      <List
         contentInsetAdjustmentBehavior="automatic"
         data={list}
         keyExtractor={(a) => a.username}
@@ -155,7 +152,7 @@ export default function Alts() {
         renderItem={renderItem}
         ListEmptyComponent={
           <EmptyState
-            icon={<Ionicons name="person-circle-outline" size={42} color={colors.textFaint} />}
+            icon={<NativeIcon sf="person.crop.circle" material="account-circle" size={42} color={colors.textFaint} />}
             title={query || tagId ? 'No matching alts' : 'No alts on this profile'}
             subtitle={
               query || tagId
@@ -216,12 +213,13 @@ const AltRow = memo(function AltRow({
       accessibilityRole={canManage ? 'button' : undefined}
       accessibilityLabel={canManage ? `View account ${alt.username}` : alt.username}
       disabled={!canManage}
+      android_ripple={canManage ? { color: colors.surfaceHover, foreground: true } : undefined}
       onPress={canManage ? () => onSelect(alt.username) : undefined}
       style={({ pressed }) => [
         styles.altRow,
         first && styles.altRowFirst,
         last && styles.altRowLast,
-        pressed && canManage && styles.altRowPressed,
+        Platform.OS !== 'android' && pressed && canManage && styles.altRowPressed,
       ]}
     >
       <View>
@@ -231,12 +229,12 @@ const AltRow = memo(function AltRow({
       <View style={styles.altInfo}>
         <View style={styles.altTitleRow}>
           <Txt variant="heading" numberOfLines={1} style={styles.altName}>{alt.username}</Txt>
-          {alt.data.premium ? <Ionicons name="diamond" size={13} color={colors.info} /> : null}
+          {alt.data.premium ? <NativeIcon sf="checkmark.seal.fill" material="verified" size={14} color={colors.info} /> : null}
           {online ? <Txt variant="faint" style={styles.onlineLabel}>Online</Txt> : null}
         </View>
         {detail ? <Txt variant="faint" numberOfLines={1}>{detail}</Txt> : null}
       </View>
-      {canManage ? <NativeIcon sf="chevron.right" material="chevron-right" size={18} color={colors.textFaint} /> : null}
+      {canManage ? <DisclosureChevron /> : null}
     </Pressable>
   );
 });
@@ -290,12 +288,13 @@ function AccountListHeader({
             onPress={onManageTags}
             accessibilityRole="button"
             accessibilityLabel="Manage tags"
+            android_ripple={{ color: colors.surfaceHover, foreground: true }}
             style={({ pressed }) => [
               styles.tagActionChip,
-              pressed && styles.tagActionChipPressed,
+              Platform.OS !== 'android' && pressed && styles.tagActionChipPressed,
             ]}
           >
-            <Ionicons name="pricetag-outline" size={13} color={colors.textMuted} />
+            <NativeIcon sf="tag" material="local-offer" size={13} color={colors.textMuted} />
             <Txt variant="label" style={styles.tagActionText}>
               Manage
             </Txt>
@@ -323,13 +322,14 @@ function Chip({
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
+      android_ripple={{ color: colors.surfaceHover, foreground: true }}
       style={({ pressed }) => [
         styles.chip,
         active && {
           backgroundColor: color ?? colors.primary,
           borderColor: color ?? colors.primary,
         },
-        pressed && !active && {
+        Platform.OS !== 'android' && pressed && !active && {
           backgroundColor: colors.surfaceHover,
         },
       ]}
@@ -368,6 +368,7 @@ const styles = StyleSheet.create({
     height: 32,
     paddingHorizontal: 12,
     borderRadius: radii.pill,
+    overflow: 'hidden',
     backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,
@@ -384,6 +385,7 @@ const styles = StyleSheet.create({
     height: 32,
     paddingHorizontal: 12,
     borderRadius: radii.pill,
+    overflow: 'hidden',
     backgroundColor: colors.surfaceAlt,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.borderSubtle,

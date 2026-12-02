@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
-  FlatList,
   Platform,
   Pressable,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   StyleSheet,
   View,
 } from "react-native";
+import { List } from "../../src/components/List";
 import { Screen } from '../../src/components/Screen';
 import { SearchField } from '../../src/components/SearchField';
 import { Ionicons } from "@expo/vector-icons";
@@ -16,6 +16,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { EmptyState, IconButton, Txt } from "../../src/components/ui";
 import { RichText, parseRichText } from "../../src/components/RichText";
 import { ExplainErrorButton } from "../../src/components/ExplainErrorButton";
+import { ConnectionErrorHint } from "../../src/components/ConnectionErrorHint";
 import { useClient } from "../../src/net/ConnectionProvider";
 import { actions, useStore, type NormalizedLog } from "../../src/store/store";
 import { colors, font, radii, spacing } from "../../src/theme/theme";
@@ -144,7 +145,7 @@ export default function Logs() {
           {scripts.map(([id, name]) => <Chip key={id} label={name || id} active={scriptId === id} onPress={() => setScriptId(id)} />)}
         </> : null}
       </ScrollView>
-      <FlatList
+      <List
         data={filtered}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
@@ -169,6 +170,7 @@ function LogLine({ log }: { log: NormalizedLog }) {
           <Txt variant="faint">{new Date(log.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</Txt>
         </View>
         <RichText selectable style={styles.logText}>{log.message}</RichText>
+        {log.level === 1 || log.level === 2 ? <ConnectionErrorHint message={log.message} /> : null}
         {log.level === 2 ? <ExplainErrorButton error={log.message} scriptName={log.scriptName} /> : null}
       </View>
     </View>

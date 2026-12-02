@@ -10,6 +10,8 @@ import { useConnection } from '../../net/ConnectionProvider';
 import type { ServerStatus } from '../../runtime/JNbotRuntime';
 import type { CreateProfileInput, ProfileCreationAdvanced, ProfileCreationSection } from '../../generated/client-contract/mobileClientContract';
 import { ProfileAdvancedEditor } from './ProfileAdvancedEditor';
+import { ServerGamemodeFinder } from './ServerGamemodeFinder';
+import { applyServerDetection, type ServerDetection } from '../../generated/client-contract/serverDetection';
 import { ProfileRow } from './ProfileFormControls';
 import { errorMessage, errorSection, guessServerName, parseAddress, PROFILE_SECTIONS, sectionSummary, validateAdvanced } from './profileDraft';
 import { colors, radii, spacing } from '../../theme/theme';
@@ -80,6 +82,10 @@ export function CreateProfileView({ createProfile, onBack, onCreated }: Props) {
     return () => { cancelled = true; clearTimeout(timer); };
   }, [host, port, serverStatus]);
 
+  const applyDetection = (detection: ServerDetection, names: string[]) => {
+    setAdvanced((prev) => applyServerDetection(prev, detection, names));
+    setOnlineMode(detection.onlineMode);
+  };
   const showError = (message: string) => {
     const section = errorSection(message);
     setPage(section ?? 'basic');
@@ -111,7 +117,7 @@ export function CreateProfileView({ createProfile, onBack, onCreated }: Props) {
   };
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+    <KeyboardAvoidingView behavior="padding" style={styles.flex}>
       <View style={styles.navigation}>
         <Pressable accessibilityRole="button" accessibilityLabel={page === 'basic' ? 'Back to profiles' : page === 'advanced' ? 'Back to basic options' : 'Back to advanced options'} disabled={creating} onPress={back} style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}><Ionicons name="chevron-back" size={25} color={colors.text} /></Pressable>
         {page !== 'basic' ? <Txt variant="heading" style={styles.grow}>{title}</Txt> : <View style={styles.grow} />}
@@ -128,11 +134,13 @@ export function CreateProfileView({ createProfile, onBack, onCreated }: Props) {
             </View>
             <SettingsField label="Name" value={name} onChangeText={(next) => { nameAuto.current = false; setName(next); }} placeholder="My server" autoCapitalize="words" />
             <SettingsToggle label="Premium server" description="Only paid Minecraft accounts can join" value={onlineMode} onChange={setOnlineMode} />
+            <ServerGamemodeFinder host={host} port={port} onApply={applyDetection} />
+            {advanced.gamemodes?.length ? <Txt variant="faint">Gamemodes: {advanced.gamemodes.join(', ')}</Txt> : null}
           </View>
           <View style={styles.list} pointerEvents={creating ? 'none' : 'auto'}><ProfileRow title="More options" summary={configured ? `${configured} sections configured` : undefined} onPress={() => setPage('advanced')} /></View>
           <Button title={creating ? 'Creating profile…' : 'Create profile'} loading={creating} disabled={creating} full onPress={() => void create()} />
           <Txt variant="faint" style={styles.hint}>You can add accounts after the profile is created.</Txt>
-        </> : page === 'advanced' ? <View style={styles.list}>{PROFILE_SECTIONS.map((section) => <ProfileRow key={section.id} title={section.title} summary={sectionSummary(section.id, advanced)} onPress={() => { setPage(section.id); setError(null); }} />)}</View> : <ProfileAdvancedEditor section={page} value={advanced} onChange={setAdvanced} plugins={plugins} versions={versions} host={host} port={String(port)} />}
+        </> : page === 'advanced' ? <View style={styles.list}>{PROFILE_SECTIONS.map((section) => <ProfileRow key={section.id} title={section.title} summary={sectionSummary(section.id, advanced)} onPress={() => { setPage(section.id); setError(null); }} />)}</View> : <ProfileAdvancedEditor section={page} value={advanced} onChange={setAdvanced} plugins={plugins} versions={versions} host={host} port={String(port)} onDetected={applyDetection} />}
       </ScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>;

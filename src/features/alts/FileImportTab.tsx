@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   StyleSheet,
   Switch,
   TextInput,
   View,
 } from 'react-native';
+import { List } from '../../components/List';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
@@ -318,7 +318,7 @@ export function FileImportTab({
         </View>
       ) : null}
 
-      <FlatList
+      <List
         data={filteredEntries}
         keyExtractor={(item) => item.username}
         keyboardShouldPersistTaps="handled"

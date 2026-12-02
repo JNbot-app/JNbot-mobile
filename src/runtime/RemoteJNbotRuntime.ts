@@ -1,3 +1,4 @@
+import type { ServerDetection } from "../generated/client-contract/serverDetection";
 import { io, type Socket } from "socket.io-client";
 import type { RTCPeerConnection, RTCIceCandidate } from "react-native-webrtc";
 import type { ActiveBot, AltWithData, MacroInfo, Stats } from "../store/types";
@@ -6,6 +7,8 @@ import {
   type Address,
 } from "../generated/client-contract/messaging/Address";
 import { Messenger } from "../generated/client-contract/messaging/Messenger";
+import { MessagingError } from "../generated/client-contract/messaging/Errors";
+import { frameRestriction, permitsRestriction } from "../generated/client-contract/remotePermissionPolicy";
 import { LLM_STREAM_EVENT, llmRequestOptions, type LlmStreamMessage } from "../generated/client-contract/llm";
 import type { ProfilePublication } from "../generated/client-contract/messaging/Protocol";
 import type {
@@ -13,7 +16,7 @@ import type {
   TransportFrame,
 } from "../generated/client-contract/messaging/Transport";
 import type { JNbotRuntime, NewPluginInput, ServerStatus, ShareAction } from "./JNbotRuntime";
-import { importPortablePlugins, previewPluginImports, requestShareAction, savePluginCode, savePluginInfo } from "./backendActions";
+import { importPortablePlugins, previewPluginImports, requestShareAction, savePluginCode, savePluginInfo, subscribeClients } from "./backendActions";
 import {
   REMOTE_PROTOCOL_VERSION,
   type PairingCredentials,
@@ -85,14 +88,32 @@ function getNativeWebRTC(): WebRTCNativeModule {
   }
 }
 
-class DataChannelTransport implements EndpointTransport {
+/** Frame name for logs: `client:*` requests carry the real action or channel. */
+function describeFrame({ event, data }: TransportFrame["envelope"]) {
+  const payload = data as { event?: unknown; channel?: unknown } | undefined;
+  const action = payload?.event ?? payload?.channel;
+  return typeof action === "string" ? `${event} ${action}` : event;
+}
+
+export class DataChannelTransport implements EndpointTransport {
   private readonly receivers = new Set<(frame: TransportFrame) => void>();
 
+  /** `permissionMask` is the paired device's mask, or null until the desktop sends it. */
   constructor(
     private readonly sendRaw: (event: string, data: unknown) => void,
+    private readonly permissionMask: () => number | null = () => null,
   ) {}
 
   send(frame: TransportFrame) {
+    // The desktop refuses these anyway; never send what this device may not do.
+    const mask = this.permissionMask();
+    if (mask !== null && !permitsRestriction(mask, frameRestriction(frame.envelope))) {
+      const name = describeFrame(frame.envelope);
+      if (__DEV__) console.warn(`[DataChannelTransport] ${name} needs a permission this device lacks; gate the caller.`);
+      if (frame.envelope.type === "request")
+        throw new MessagingError(`This device may not use ${name}.`, "PERMISSION_DENIED");
+      return;
+    }
     try {
       this.sendRaw("messenger:frame", frame);
     } catch (error) {
@@ -352,6 +373,12 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
     return null;
   }
 
+  async detectServer(): Promise<ServerDetection> {
+    throw new Error(
+      "Create profiles on this phone, not through a paired desktop connection.",
+    );
+  }
+
   async deleteProfile(_profileKey: string): Promise<DeleteProfileResult> {
     throw new Error("Profiles can only be removed on this phone.");
   }
@@ -437,15 +464,22 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
     );
   }
 
-  llmAction<T = unknown>(event: string, data?: unknown): Promise<T> {
+  async clientAction<T = unknown>(event: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request<T>("client:action", BACKEND, { event, data }, llmRequestOptions(event));
   }
-  invoke<T = unknown>(channel: string, data?: unknown): Promise<T> {
+  subscribeClients<T = unknown>(event: string, listener: (data: T) => void) {
+    return subscribeClients(this.messenger, event, listener);
+  }
+  async invoke<T = unknown>(channel: string, data?: unknown): Promise<T> {
     return this.requireMessenger().request("client:invoke", BACKEND, { channel, data });
   }
   subscribeLlmStream(listener: (message: LlmStreamMessage) => void) {
     if (!this.messenger || this.assignedAddress === null) return () => {};
     return this.messenger.sub(LLM_STREAM_EVENT, this.assignedAddress, (data) => listener(data as LlmStreamMessage));
+  }
+  subscribeDirect<T = unknown>(event: string, listener: (data: T) => void) {
+    if (!this.messenger || this.assignedAddress === null) return () => {};
+    return this.messenger.sub(event, this.assignedAddress, (data) => listener(data as T));
   }
 
   async getInstalledPlugins(): Promise<MacroInfo[]> {
@@ -476,15 +510,6 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
   }
   savePluginInfo(info: MacroInfo): Promise<unknown> {
     return savePluginInfo(this.requireMessenger(), info);
-  }
-
-  async getPublicPlugins(): Promise<MacroInfo[]> {
-    const result = await this.requireMessenger().request<any>(
-      "client:action",
-      BACKEND,
-      { event: "GET_PUBLIC_MACROS" },
-    );
-    return result?.macros ?? [];
   }
 
   async exportPortablePlugin(pluginId: string): Promise<PortablePluginPackage> {
@@ -832,8 +857,9 @@ export class RemoteJNbotRuntime implements JNbotRuntime {
       if (event === "messenger:assigned" && typeof data === "number") {
         this.assignedAddress = data as Address;
         void this.messenger?.close();
-        this.transport = new DataChannelTransport((name, payload) =>
-          this.sendRaw(name, payload),
+        this.transport = new DataChannelTransport(
+          (name, payload) => this.sendRaw(name, payload),
+          () => this.bootstrap?.permissions?.permissionMask ?? null,
         );
         this.messenger = new Messenger(this.assignedAddress, this.transport);
         if (this.currentProfileId !== null) {

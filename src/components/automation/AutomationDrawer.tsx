@@ -11,13 +11,11 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenSafeArea } from '../ScreenSafeArea';
 import { useRouter } from 'expo-router';
 import { Button, Txt } from '../ui';
 import { NativeIcon } from '../NativeIcon';
@@ -26,6 +24,7 @@ import { PluginHeader } from './PluginHeader';
 import { PluginDetailsView } from './PluginDetailsView';
 import { PluginOptionsView } from './PluginOptionsView';
 import { PickerModal } from '../PickerField';
+import { SegmentedTabs } from '../SegmentedTabs';
 import { PresetBar, presetChoices } from './PresetBar';
 import {
   MAX_SCRIPT_INSTANCES,
@@ -36,6 +35,7 @@ import {
 import { useClient } from '../../net/ConnectionProvider';
 import { useCommands } from '../../hooks/useCommands';
 import { usePluginPin } from '../../hooks/usePluginPin';
+import { useExtensionToggle } from '../../hooks/useExtensions';
 import { useOpenShareLink, useShareActions } from '../../features/shares';
 import {
   actions,
@@ -379,6 +379,7 @@ function AutomationDrawer({
   const canUsePlugins = useStore(selectCanUsePlugins);
   const canUseAccounts = useStore(selectCanUseAccounts);
   const { isPinned, togglePin } = usePluginPin(plugin?.pluginId);
+  const extension = useExtensionToggle(plugin?.pluginId);
   const { local: canShare } = useShareActions();
   const openShareLink = useOpenShareLink();
   const router = useRouter();
@@ -490,69 +491,32 @@ function AutomationDrawer({
       visible={!!plugin}
       animationType="slide"
       presentationStyle="pageSheet"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.sheet} edges={['top', 'left', 'right', 'bottom']}>
+      <ScreenSafeArea
+        style={styles.sheet}
+        edges={Platform.OS === 'android' ? ['top', 'left', 'right', 'bottom'] : ['left', 'right', 'bottom']}
+      >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
           style={styles.keyboardAvoid}
         >
           {/* Header */}
           <PluginHeader
             plugin={plugin}
+            loading={loading}
             onClose={onClose}
             onTogglePin={!profileScript && plugin ? () => void togglePin(plugin.pluginId) : undefined}
             isPinned={isPinned}
           />
 
-          {/* Segmented Tab Switcher (Options | Details) */}
-          <View style={styles.segmented} accessibilityRole="tablist">
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: activeTab === 'options' }}
-              onPress={() => {
-                if (process.env.EXPO_OS === 'ios') void Haptics.selectionAsync();
-                onChangeTab('options');
-              }}
-              style={[
-                styles.segment,
-                activeTab === 'options' && styles.segmentSelected,
-              ]}
-            >
-              <Txt
-                variant="label"
-                style={[
-                  styles.segmentLabel,
-                  activeTab === 'options' && styles.segmentLabelSelected,
-                ]}
-              >
-                Options
-              </Txt>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: activeTab === 'details' }}
-              onPress={() => {
-                if (process.env.EXPO_OS === 'ios') void Haptics.selectionAsync();
-                onChangeTab('details');
-              }}
-              style={[
-                styles.segment,
-                activeTab === 'details' && styles.segmentSelected,
-              ]}
-            >
-              <Txt
-                variant="label"
-                style={[
-                  styles.segmentLabel,
-                  activeTab === 'details' && styles.segmentLabelSelected,
-                ]}
-              >
-                Details
-              </Txt>
-            </Pressable>
-          </View>
+          <SegmentedTabs
+            tabs={[{ value: 'options', label: 'Options' }, { value: 'details', label: 'Details' }]}
+            value={activeTab}
+            onChange={onChangeTab}
+          />
 
           {/* Tab Content */}
           <ScrollView
@@ -657,26 +621,43 @@ function AutomationDrawer({
                 ) : null}
               </View>
             ) : null}
-            <Button
-              title={buttonTitle}
-              variant={running ? 'danger' : 'primary'}
-              disabled={
-                running
-                  ? !canUseScripts
-                  : loading || (descriptor ? !descriptor.allowed : false) || !canUseScripts || !canUseAccounts
-              }
-              loading={loading}
-              full
-              icon={
-                <NativeIcon
-                  sf={running ? 'stop.fill' : 'play.fill'}
-                  material={running ? 'stop' : 'play-arrow'}
-                  size={18}
-                  color={running ? colors.danger : colors.primaryOn}
-                />
-              }
-              onPress={running ? onStop : () => onRun()}
-            />
+            {plugin.scriptType === 'profileUi' ? (
+              <Button
+                title={extension.enabled ? 'Hide on this profile' : 'Show on this profile'}
+                variant={extension.enabled ? 'secondary' : 'primary'}
+                full
+                icon={
+                  <NativeIcon
+                    sf={extension.enabled ? 'eye.slash' : 'eye'}
+                    material={extension.enabled ? 'visibility-off' : 'visibility'}
+                    size={18}
+                    color={extension.enabled ? colors.text : colors.primaryOn}
+                  />
+                }
+                onPress={() => void extension.toggle()}
+              />
+            ) : (
+              <Button
+                title={buttonTitle}
+                variant={running ? 'danger' : 'primary'}
+                disabled={
+                  running
+                    ? !canUseScripts
+                    : loading || (descriptor ? !descriptor.allowed : false) || !canUseScripts || !canUseAccounts
+                }
+                loading={loading}
+                full
+                icon={
+                  <NativeIcon
+                    sf={running ? 'stop.fill' : 'play.fill'}
+                    material={running ? 'stop' : 'play-arrow'}
+                    size={18}
+                    color={running ? colors.danger : colors.primaryOn}
+                  />
+                }
+                onPress={running ? onStop : () => onRun()}
+              />
+            )}
             {running ? (
               <Button
                 title="Run another instance"
@@ -700,7 +681,7 @@ function AutomationDrawer({
             />
           </View>
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </ScreenSafeArea>
     </Modal>
   );
 }
@@ -716,37 +697,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
     gap: spacing.md,
-  },
-  segmented: {
-    flexDirection: 'row',
-    padding: 3,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-  },
-  segment: {
-    flex: 1,
-    minHeight: process.env.EXPO_OS === 'android' ? 44 : 38,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderRadius: radii.sm,
-    borderCurve: 'continuous',
-  },
-  segmentSelected: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  segmentLabel: {
-    fontSize: font.size.caption,
-    fontWeight: font.weight.medium,
-    color: colors.textMuted,
-  },
-  segmentLabelSelected: {
-    color: colors.text,
-    fontWeight: font.weight.bold,
   },
   optionTools: {
     gap: spacing.sm,

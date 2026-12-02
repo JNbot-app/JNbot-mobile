@@ -1,3 +1,4 @@
+import type { DetectServerInput, ServerDetection } from "../generated/client-contract/serverDetection";
 import React, {
   createContext,
   useCallback,
@@ -76,6 +77,7 @@ type ConnectionContextValue = {
   switchToPhone: () => Promise<void>;
   createProfile: (input: CreateProfileInput) => Promise<void>;
   serverStatus: (host: string, port: number) => Promise<ServerStatus | null>;
+  detectServer: (input: DetectServerInput) => Promise<ServerDetection>;
   deleteProfile: (profileKey: string) => Promise<void>;
   previewPortablePlugins: (
     packages: (PortablePluginPackage | string)[],
@@ -196,7 +198,12 @@ export function ConnectionProvider({
             console.warn("[ConnectionProvider] failed to resync profile snapshot", err);
           }
         } else {
-          await selectProfile(selected);
+          // A slow profile start (e.g. a cold embedded Node) must not tear
+          // down a connected runtime: fall back to the profile picker.
+          await selectProfile(selected).catch((err) => {
+            console.warn("[ConnectionProvider] failed to select saved profile", err);
+            actions.clearProfileSelection();
+          });
         }
       } else if (available.length > 0) {
         actions.clearProfileSelection();
@@ -350,10 +357,8 @@ export function ConnectionProvider({
   }, [start]);
 
   const switchToPhone = useCallback(async () => {
-    if (modeRef.current === "local") return;
-    setLastError(null);
-    await start({ kind: "local" }, "local");
-  }, [start]);
+    if (modeRef.current !== "local") await useLocal();
+  }, [useLocal]);
 
 
   const reconnect = useCallback(() => {
@@ -391,6 +396,11 @@ export function ConnectionProvider({
       (await runtimeRef.current?.serverStatus(host, port)) ?? null,
     [],
   );
+
+  const detectServer = useCallback(async (input: DetectServerInput) => {
+    if (!runtimeRef.current) throw new Error("The local runtime is not ready yet.");
+    return runtimeRef.current.detectServer(input);
+  }, []);
 
   const deleteProfile = useCallback(
     async (profileKey: string) => {
@@ -604,6 +614,7 @@ export function ConnectionProvider({
       switchToPhone,
       createProfile,
       serverStatus,
+      detectServer,
       deleteProfile,
       previewPortablePlugins,
       importPortablePlugins,
@@ -630,6 +641,7 @@ export function ConnectionProvider({
       switchToPhone,
       createProfile,
       serverStatus,
+      detectServer,
       deleteProfile,
       previewPortablePlugins,
       importPortablePlugins,

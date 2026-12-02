@@ -581,6 +581,11 @@ export const spacing = {
   xxxl: 40,
 } as const;
 
+/** Material floating action button size (Android only). */
+export const FAB_SIZE = 56;
+/** Bottom padding for scrolling lists so the last row clears the Android FAB. */
+export const LIST_END_PADDING = process.env.EXPO_OS === 'android' ? FAB_SIZE + spacing.lg * 2 : spacing.xxl;
+
 export const radii = {
   sm: 8,
   md: 12,

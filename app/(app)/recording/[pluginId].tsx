@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { List } from "../../../src/components/List";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen } from "../../../src/components/Screen";
@@ -7,6 +8,7 @@ import { Button, EmptyState, Txt } from "../../../src/components/ui";
 import { NativeIcon } from "../../../src/components/NativeIcon";
 import { RecordingStepRow } from "../../../src/components/recording/RecordingStepRow";
 import { RecordingStepSheet } from "../../../src/components/recording/RecordingStepSheet";
+import { useCopy } from "../../../src/components/mcp/McpCopyField";
 import { clock, type RecordingDocument, type RecordingStep } from "../../../src/features/plugins/recording";
 import { useClient } from "../../../src/net/ConnectionProvider";
 import { useStore } from "../../../src/store/store";
@@ -22,6 +24,7 @@ export default function RecordingViewer() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const copy = useCopy();
 
   useEffect(() => {
     if (!client) return;
@@ -65,18 +68,26 @@ export default function RecordingViewer() {
 
   return (
     <Screen title={title} subtitle={subtitle} back>
-      <FlatList
+      <List
         data={recording.steps}
         keyExtractor={(step) => step.id}
         renderItem={renderItem}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + spacing.xl }]}
         ListHeaderComponent={
-          source || recording.interrupted ? (
-            <View style={styles.header}>
-              {source ? <Txt variant="muted">Recorded as {source}</Txt> : null}
-              {recording.interrupted ? <Txt variant="muted" style={styles.warning}>This recording ended early.</Txt> : null}
+          <View style={styles.header}>
+            {source ? <Txt variant="muted">Recorded as {source}</Txt> : null}
+            {recording.interrupted ? <Txt variant="muted" style={styles.warning}>This recording ended early.</Txt> : null}
+            <View style={styles.plugin}>
+              <Txt variant="muted" style={styles.pluginText}>Your AI assistant can make this a plugin that works anywhere.</Txt>
+              <Button
+                small
+                variant="secondary"
+                title="Copy prompt"
+                icon={<NativeIcon sf="doc.on.doc" material="content-copy" size={15} color={colors.text} />}
+                onPress={() => void copy(`Make a JNbot plugin from my recording "${title}".`, "Copied. Paste it into your AI assistant.")}
+              />
             </View>
-          ) : null
+          </View>
         }
         ListEmptyComponent={
           <EmptyState
@@ -97,5 +108,7 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
   header: { gap: 2, paddingHorizontal: spacing.xs, paddingBottom: spacing.md },
   warning: { color: colors.warning },
+  plugin: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingTop: spacing.sm },
+  pluginText: { flex: 1 },
   footer: { textAlign: "center", paddingTop: spacing.lg },
 });

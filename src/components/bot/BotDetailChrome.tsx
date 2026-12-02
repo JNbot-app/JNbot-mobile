@@ -16,7 +16,10 @@ export type BotDetailTab =
   | 'actions'
   | 'movement'
   | 'map'
-  | 'triggers';
+  | 'activity'
+  | 'triggers'
+  /** A UI extension's bot view: `ext:<pluginId>`. */
+  | `ext:${string}`;
 
 export const DEFAULT_BOT_DETAIL_TAB: BotDetailTab = 'chat';
 
@@ -30,6 +33,7 @@ export const BOT_DETAIL_TABS: ReadonlyArray<{
   { id: 'actions', label: 'Actions' },
   { id: 'movement', label: 'Move' },
   { id: 'map', label: 'Map' },
+  { id: 'activity', label: 'Activity' },
   { id: 'triggers', label: 'Triggers' },
 ];
 
@@ -125,10 +129,12 @@ export function BotDetailTabBar({
   activeTab,
   connected,
   onChange,
+  extraTabs = [],
 }: {
   activeTab: BotDetailTab;
   connected: boolean;
   onChange: (tab: BotDetailTab) => void;
+  extraTabs?: ReadonlyArray<{ id: BotDetailTab; label: string }>;
 }) {
   return (
     <View accessibilityRole="tablist" style={styles.tabBar}>
@@ -137,7 +143,7 @@ export function BotDetailTabBar({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.tabContent}
       >
-        {BOT_DETAIL_TABS.map((item) => {
+        {[...BOT_DETAIL_TABS, ...extraTabs].map((item) => {
           const selected = activeTab === item.id;
           const disabled = !connected && item.id !== 'info';
           return (

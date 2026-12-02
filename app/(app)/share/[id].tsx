@@ -17,6 +17,7 @@ import {
   SHARE_KIND_LABELS,
   defaultPluginAction,
   entryOverview,
+  pluginChoices,
   previewBlocked,
   previewNeedsCheck,
   previewOverview,
@@ -35,15 +36,25 @@ import { ShareAskAi } from "../../../src/components/share/ShareAskAi";
 const keyOf = pluginKey;
 const INSTALL_LABELS = { none: "Install", update: "Update", installed: "Open" } as const;
 
-const CONFLICT_OPTIONS = [
-  { id: "replace", label: "Replace" },
-  { id: "skip", label: "Skip" },
-] as const;
+const VIEW_LABELS: Record<string, string> = { player: "Player profile", dashboard: "Dashboard", bot: "Bot panel" };
 
-const UPDATE_OPTIONS = [
-  { id: "skip", label: "Keep yours" },
-  { id: "replace", label: "Update" },
-] as const;
+/** Where a Profile UI plugin shows up and which sites it may contact. Mirrors the desktop row. */
+function ExtensionAccess({ plugin }: { plugin: SharePluginPreview }) {
+  return (
+    <View style={{ gap: spacing.xs }}>
+      {plugin.views?.length ? (
+        <View style={styles.badgeRow}>
+          <Txt variant="faint">Shows on</Txt>
+          {plugin.views.map((view) => <Badge key={view} label={VIEW_LABELS[view] ?? view} />)}
+        </View>
+      ) : null}
+      <View style={styles.badgeRow}>
+        <Txt variant="faint">{plugin.network?.length ? "Can contact" : "No internet access"}</Txt>
+        {plugin.network?.map((site) => <Badge key={site} label={site} color={colors.info} bg={colors.infoSoft} />)}
+      </View>
+    </View>
+  );
+}
 
 function PluginRow({
   plugin,
@@ -56,6 +67,7 @@ function PluginRow({
 }) {
   const [showCode, setShowCode] = useState(false);
   const blocked = plugin.state === "invalid" || plugin.state === "unsupported";
+  const choices = pluginChoices(plugin);
   return (
     <Card style={{ gap: spacing.xs }}>
       <View style={styles.badgeRow}>
@@ -74,15 +86,13 @@ function PluginRow({
           {plugin.reason ?? "This plugin cannot be installed."}
         </Txt>
       ) : null}
-      {plugin.state === "conflict" && onAction ? (
-        <ConflictChoices value={action} onChange={onAction} options={CONFLICT_OPTIONS} />
-      ) : null}
-      {plugin.state === "update" && onAction ? (
+      {plugin.scriptType === "profileUi" ? <ExtensionAccess plugin={plugin} /> : null}
+      {choices && onAction ? (
         <ConflictChoices
           value={action}
           onChange={onAction}
-          options={UPDATE_OPTIONS}
-          title="This share has an update for this plugin:"
+          title={choices.title}
+          options={choices.options.map((option) => ({ id: option.value, label: option.label }))}
         />
       ) : null}
       {plugin.code ? (

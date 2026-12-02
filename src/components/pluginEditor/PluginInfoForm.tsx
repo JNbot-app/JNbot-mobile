@@ -5,6 +5,7 @@ import { SettingsGroup, NavRow } from '../settings/SettingsGroup';
 import { SettingsField as Field } from '../settings/SettingsFields';
 import { InlineError, PickerRow } from '../settings/SettingsPages';
 import type { OptionSection } from '../../features/plugins/optionSchema';
+import { PLUGIN_DESCRIPTION_MAX, PLUGIN_NAME_MAX } from '../../features/plugins/newPlugin';
 import type { MacroScriptType } from '../../store/types';
 import { colors, radii } from '../../theme/theme';
 
@@ -14,12 +15,17 @@ export type PluginInfoDraft = {
   scriptType: MacroScriptType;
   banner: string;
   config: OptionSection[];
+  /** Profile UI: allowed sites, as typed (comma separated). */
+  network: string;
 };
+
+/** Hosts from the "Allowed sites" field. */
+export const parseSites = (text: string) => [...new Set(text.split(/[\s,]+/).map((site) => site.trim().toLowerCase()).filter(Boolean))];
 
 const TYPES = [
   { label: 'Plugin', value: 'script', description: 'A full script that runs on its own.' },
   { label: 'Action', value: 'action', description: 'A short script you run while a bot is online.' },
-  { label: 'Profile UI', value: 'profileUi', description: 'A custom page for a profile.' },
+  { label: 'Profile UI', value: 'profileUi', description: 'Views for a profile: player stats, a dashboard, bot tabs.' },
 ];
 
 export const isImageUrl = (url: string) => /^https?:\/\/\S+$/i.test(url);
@@ -56,14 +62,26 @@ export function PluginInfoForm({
       ) : null}
       <InlineError message={error} />
       <SettingsGroup title="General">
-        <Field label="Name" value={draft.name} maxLength={32} placeholder="Plugin name" onChangeText={(name) => onChange({ name })} />
-        <Field label="Description" multiline value={draft.description} maxLength={100} placeholder="What does this plugin do?" onChangeText={(description) => onChange({ description })} />
+        <Field label="Name" value={draft.name} maxLength={PLUGIN_NAME_MAX} placeholder="Plugin name" onChangeText={(name) => onChange({ name })} />
+        <Field label="Description" multiline value={draft.description} maxLength={PLUGIN_DESCRIPTION_MAX} placeholder="What does this plugin do?" onChangeText={(description) => onChange({ description })} />
         <PickerRow label="Type" title="Plugin type" options={types} value={draft.scriptType} onChange={(value) => onChange({ scriptType: value as MacroScriptType })} />
       </SettingsGroup>
       <SettingsGroup title="Contents">
-        {onOpenCode ? <NavRow icon="code-slash-outline" title="Code" summary="Edit the source" onPress={onOpenCode} /> : null}
-        <NavRow icon="options-outline" title="Options" summary={optionSummary(draft.config)} onPress={onOpenOptions} />
+        {onOpenCode ? <NavRow sf="chevron.left.forwardslash.chevron.right" material="code" title="Code" summary="Edit the source" onPress={onOpenCode} /> : null}
+        <NavRow sf="slider.horizontal.3" material="tune" title="Options" summary={optionSummary(draft.config)} onPress={onOpenOptions} />
       </SettingsGroup>
+      {draft.scriptType === 'profileUi' ? (
+        <SettingsGroup title="Allowed sites" footer="The only sites this extension can fetch, separated by commas. *.example.com includes its subdomains.">
+          <Field
+            label="Sites"
+            value={draft.network}
+            placeholder="api.example.com"
+            autoCapitalize="none"
+            keyboardType="url"
+            onChangeText={(network) => onChange({ network })}
+          />
+        </SettingsGroup>
+      ) : null}
       <SettingsGroup title="Banner" footer="A wide image, about 800 × 200, shown at the top of the plugin.">
         <Field
           label="Image URL"

@@ -10,6 +10,7 @@ import {
   overrideValue,
   setOverride,
 } from "../../generated/client-contract/cooldowns";
+import { storedPluginSettings } from "../../generated/client-contract/chains";
 import {
   presetValues,
   PRESET_OPTION,
@@ -35,8 +36,10 @@ export default function ScheduleOverrides({
   const [open, setOpen] = useState(false);
   const [descriptor, setDescriptor] = useState<PluginRunDescriptor>();
   const [error, setError] = useState<string>();
-  const stored = useStore(
-    (state) => state.settings.scripts?.[script.info.pluginId],
+  const scripts = useStore((state) => state.settings.scripts);
+  const stored = useMemo(
+    () => storedPluginSettings(scripts, script.info.pluginId),
+    [scripts, script.info.pluginId],
   );
   const presetId = selectedPresetId(stored, values);
   const saved = useMemo(() => presetValues(stored, presetId), [stored, presetId]);

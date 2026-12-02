@@ -8,7 +8,6 @@ import {
   isRunnableChain,
   moveChainStep,
   removeChainStep,
-  setChainOption,
 } from "./chains";
 import type { ChainStep } from "../store/types";
 
@@ -75,11 +74,5 @@ describe("chains", () => {
       { path: ["scripts", "chains", "one"], remove: true },
       { path: ["scripts", "one"], remove: true },
     ]);
-  });
-
-  it("accepts only valid values from mobile settings controls", () => {
-    expect(setChainOption(DEFAULT_CHAIN_OPTIONS, "withTags", ["daily", 3])).toMatchObject({ withTags: ["daily"] });
-    expect(setChainOption(DEFAULT_CHAIN_OPTIONS, "gamemode", 3)).toEqual(DEFAULT_CHAIN_OPTIONS);
-    expect(setChainOption(DEFAULT_CHAIN_OPTIONS, "altRange", ["A", "B"])).toMatchObject({ altRange: ["A", "B"] });
   });
 });

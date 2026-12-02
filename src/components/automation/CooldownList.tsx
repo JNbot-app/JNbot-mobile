@@ -15,7 +15,7 @@ import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useClient } from "../../net/ConnectionProvider";
 import { selectProfileReady, useStore } from "../../store/store";
 import type { Cooldown } from "../../store/types";
-import { colors, font, radii, spacing } from "../../theme/theme";
+import { colors, font, LIST_END_PADDING, radii, spacing } from "../../theme/theme";
 
 function remainingLabel(ms: number) {
   if (ms <= 0) return "Ready";
@@ -94,7 +94,7 @@ export function CooldownList({ creatingSchedule, onCloseSchedule, onCreate }: {
   return (
     <>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        {!sorted.length && <EmptyState icon={<NativeIcon sf="timer" material="timer" size={40} color={colors.textFaint} />} actionLabel="Schedule a script" onAction={onCreate} title="No cooldowns yet" subtitle="Cooldowns show when a script can run again. Tap + to schedule a script to start on its own, or let scripts create cooldowns for you." />}
+        {!sorted.length && <EmptyState icon={<NativeIcon sf="timer" material="timer" size={40} color={colors.textFaint} />} actionLabel="Schedule a script" onAction={onCreate} title="No cooldowns yet" subtitle="Run a script at a set time, once or on repeat." />}
         {sorted.map((cooldown) => {
           const scheduled = cooldown.kind === "schedule";
           const readyAt = reminderDueAt(cooldown);
@@ -250,7 +250,7 @@ function CooldownOverrides({ pluginId, values, onChange }: {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md
+    paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING, gap: spacing.md
   },
   emptyWrap: { flexGrow: 1, justifyContent: "center", padding: spacing.lg },
   intro: { paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },

@@ -1,16 +1,18 @@
 import { reminderDueAt } from '../../../src/generated/client-contract/cooldowns';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
+import { List } from "../../../src/components/List";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen } from "../../../src/components/Screen";
 import { CooldownList } from "../../../src/components/automation/CooldownList";
 import { SearchField } from "../../../src/components/SearchField";
 import { NativeIcon } from "../../../src/components/NativeIcon";
-import { AddButton, EmptyState, IconButton, Txt } from "../../../src/components/ui";
+import { DisclosureChevron, EmptyState, IconButton, Txt } from "../../../src/components/ui";
 import { AutomationItemCard } from "../../../src/components/automation/AutomationItemCard";
 import { AutomationTabs } from "../../../src/components/automation/AutomationTabs";
 import { useAutomationDrawer } from "../../../src/components/automation/AutomationDrawer";
 import { useProfileScriptInfos, type ProfileScriptInfo } from "../../../src/hooks/useProfileScriptInfos";
+import { setExtensionEnabled } from "../../../src/hooks/useExtensions";
 import {
   selectCanUsePlugins,
   selectCanUseScripts,
@@ -19,7 +21,7 @@ import {
   useStore,
 } from "../../../src/store/store";
 import type { Cooldown, MacroInfo } from "../../../src/store/types";
-import { colors, radii, spacing } from "../../../src/theme/theme";
+import { colors, LIST_END_PADDING, radii, spacing } from "../../../src/theme/theme";
 import { BottomSheet } from '../../../src/components/BottomSheet';
 import { ChainList } from '../../../src/components/chains/ChainList';
 import { useClient, useConnection } from '../../../src/net/ConnectionProvider';
@@ -225,6 +227,7 @@ export default function Automation() {
     if (!client) throw new Error('Connect to a runtime first.');
     const plugin = await client.createPlugin(input);
     if (folder !== '__all__' && folder !== '__none__') moveToFolder(plugin, folder);
+    if (input.scriptType === 'profileUi') void setExtensionEnabled(client, plugin.pluginId, true);
     setNewPluginOpen(false);
     void openPlugin(plugin, 'details');
   }, [client, folder, moveToFolder, openPlugin]);
@@ -336,13 +339,14 @@ export default function Automation() {
 
   return (
     <Screen
+      tabBar
       title="Automation"
       subtitle={section === 'plugins' && folder !== '__all__' ? `${rows.length} in ${folder === '__none__' ? 'Unorganized' : folder}` : `${count} ${section}`}
-      right={
-        section === "chains" ? <AddButton accessibilityLabel="Create chain" onPress={() => void createChain()} />
-        : section === "plugins" ? <AddButton accessibilityLabel="Add plugin" onPress={() => setPluginMenuOpen(true)} />
-        : section === "cooldowns" ? <AddButton accessibilityLabel="Schedule script" disabled={!isProfileReady || !client || (!canUseScripts && !canUsePlugins) || !canUseAccounts} onPress={() => setCreatingSchedule(true)} />
-        : section === "triggers" ? <AddButton accessibilityLabel="Add trigger" disabled={!isProfileReady || !client} onPress={() => triggerEditor.open()} />
+      add={
+        section === "chains" ? { label: "Create chain", onPress: createChain }
+        : section === "plugins" ? { label: "Add plugin", onPress: () => setPluginMenuOpen(true) }
+        : section === "cooldowns" ? { label: "Schedule script", disabled: !isProfileReady || !client || !canUseAccounts, onPress: () => setCreatingSchedule(true) }
+        : section === "triggers" ? { label: "Add trigger", disabled: !isProfileReady || !client, onPress: () => triggerEditor.open() }
         : undefined
       }
     >
@@ -364,7 +368,7 @@ export default function Automation() {
         runningIds={runningIds}
         onCreate={() => void createChain()}
         onOpen={(chain) => router.push({ pathname: '/(app)/chains/[chainId]', params: { chainId: chain.id } })}
-      /> : section === "triggers" ? <TriggerList editor={triggerEditor} /> : section === "cooldowns" ? <CooldownList creatingSchedule={creatingSchedule} onCloseSchedule={closeSchedule} onCreate={isProfileReady && client && canUseAccounts ? () => setCreatingSchedule(true) : undefined} /> : <FlatList<any>
+      /> : section === "triggers" ? <TriggerList editor={triggerEditor} /> : section === "cooldowns" ? <CooldownList creatingSchedule={creatingSchedule} onCloseSchedule={closeSchedule} onCreate={isProfileReady && client && canUseAccounts ? () => setCreatingSchedule(true) : undefined} /> : <List<any>
         style={styles.listView}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
@@ -388,8 +392,8 @@ export default function Automation() {
           <EmptyState
             icon={query ? <NativeIcon sf="magnifyingglass" material="search-off" size={40} color={colors.textFaint} /> : section === "plugins" ? <NativeIcon sf="puzzlepiece.extension" material="extension" size={40} color={colors.textFaint} /> : <NativeIcon sf="doc.text" material="description" size={40} color={colors.textFaint} />}
             title={query ? "Nothing found" : section === "plugins" && folder !== '__all__' ? "Folder is empty" : section === "plugins" ? "No plugins installed" : "No scripts yet"}
-            actionLabel={!query && section === "plugins" && folder === '__all__' && installed.length === 0 ? "Add a plugin" : undefined}
-            onAction={() => setPluginMenuOpen(true)}
+            actionLabel={!query && section === "plugins" && folder === '__all__' && installed.length === 0 ? "Browse marketplace" : undefined}
+            onAction={() => router.push('/(app)/plugin-marketplace')}
             subtitle={query ? "Try a different search." : section === "plugins" && folder !== '__all__' ? "Long-press a plugin to move it here." : section === "plugins" ? "Plugins add new things your bots can do. Browse the marketplace or import a .jnp file to get started." : "Scripts are the automations that run on your accounts. This profile has none; choose another profile to see its scripts."}
           />
         </View>}
@@ -438,15 +442,15 @@ export default function Automation() {
 }
 
 function PluginMenuItem({ sf, material, title, subtitle, onPress }: { sf: 'plus' | 'storefront' | 'folder' | 'folder.badge.plus'; material: 'add' | 'storefront' | 'folder-open' | 'create-new-folder'; title: string; subtitle: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.pluginMenuItem, pressed && styles.pluginMenuItemPressed]}>
+  return <Pressable accessibilityRole="button" android_ripple={{ color: colors.surfaceHover, foreground: true }} onPress={onPress} style={({ pressed }) => [styles.pluginMenuItem, Platform.OS !== 'android' && pressed && styles.pluginMenuItemPressed]}>
     <View style={styles.pluginMenuIcon}><NativeIcon sf={sf} material={material} size={22} color={colors.primary} /></View>
     <View style={{ flex: 1, minWidth: 0 }}><Txt variant="heading">{title}</Txt><Txt variant="faint">{subtitle}</Txt></View>
-    <NativeIcon sf="chevron.right" material="chevron-right" size={17} color={colors.textFaint} />
+    <DisclosureChevron size={17} />
   </Pressable>;
 }
 
 function SortMenuItem({ title, selected, onPress }: { title: string; selected: boolean; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={({ pressed }) => [styles.sortMenuItem, pressed && styles.pluginMenuItemPressed]}>
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected }} android_ripple={{ color: colors.surfaceHover, foreground: true }} onPress={onPress} style={({ pressed }) => [styles.sortMenuItem, Platform.OS !== 'android' && pressed && styles.pluginMenuItemPressed]}>
     <Txt variant="heading" style={{ flex: 1 }}>{title}</Txt>
     {selected ? <NativeIcon sf="checkmark" material="check" size={19} color={colors.primary} /> : null}
   </Pressable>;
@@ -455,12 +459,12 @@ function SortMenuItem({ title, selected, onPress }: { title: string; selected: b
 const styles = StyleSheet.create({
   readyDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success },
   listView: { flex: 1 },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING },
   search: { marginBottom: spacing.md },
   pluginMenu: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
   pluginMenuTitle: { paddingHorizontal: spacing.sm, paddingBottom: spacing.md },
-  pluginMenuItem: { minHeight: process.env.EXPO_OS === 'android' ? 64 : 60, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.sm, borderRadius: radii.md },
+  pluginMenuItem: { minHeight: Platform.OS === 'android' ? 64 : 60, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.sm, borderRadius: radii.md, overflow: 'hidden' },
   pluginMenuItemPressed: { backgroundColor: colors.surfaceHover },
   pluginMenuIcon: { width: 38, height: 38, borderRadius: radii.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  sortMenuItem: { minHeight: process.env.EXPO_OS === 'android' ? 52 : 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.md },
+  sortMenuItem: { minHeight: Platform.OS === 'android' ? 52 : 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.md, overflow: 'hidden' },
 });

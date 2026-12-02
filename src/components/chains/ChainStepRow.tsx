@@ -28,8 +28,10 @@ export function ChainStepRow({
   onRemove: () => void;
 }) {
   const actionName = action?.name ?? (step.scriptId ? step.name || step.scriptId : "Choose an action");
+  const customName = action && step.name && step.name !== action.name ? step.name : undefined;
   const changed = Object.keys(step.options ?? {}).length;
   const summary = [
+    customName && `“${customName}”`,
     changed > 0 && `${changed} option${changed === 1 ? "" : "s"} changed`,
     step.onSuccess && `If it works: ${chainNextLabel(step.onSuccess, steps).toLowerCase()}`,
     step.onFail && `If it fails: ${chainNextLabel(step.onFail, steps).toLowerCase()}`,

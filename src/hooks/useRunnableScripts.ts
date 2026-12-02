@@ -7,7 +7,7 @@ import {
   useStore,
 } from "../store/store";
 import type { MacroInfo } from "../store/types";
-import { chainPluginId } from "../generated/client-contract/chains";
+import { chainInfo } from "../generated/client-contract/chains";
 
 export type RunnableScript = { info: MacroInfo; profileScriptId?: string };
 
@@ -85,11 +85,7 @@ export function useRunnableScripts() {
       ...scripts,
       ...Object.values(savedScripts?.chains ?? {}).map(
         (chain): RunnableScript => ({
-          info: {
-            pluginId: chainPluginId(chain.id),
-            name: savedScripts?.[chain.id]?.name ?? chain.name ?? "Chain",
-            scriptType: "script",
-          } as MacroInfo,
+          info: chainInfo(chain, savedScripts) as MacroInfo,
         }),
       ),
     ],

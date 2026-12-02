@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
+import { List } from '../List';
 import { colors, font, radii, spacing } from '../../theme/theme';
 import { BottomSheet } from '../BottomSheet';
 import { NativeIcon } from '../NativeIcon';
@@ -61,7 +61,7 @@ export function FolderStrip({
   };
 
   return (
-    <FlatList
+    <List
       horizontal
       data={choices}
       renderItem={renderItem}
@@ -94,7 +94,7 @@ export function FolderPickerSheet({
         <Txt variant="heading">Move to folder</Txt>
         <Txt variant="muted" numberOfLines={1}>{pluginName}</Txt>
       </View>
-      <FlatList
+      <List
         data={choices}
         keyExtractor={(item) => item.id}
         style={styles.pickerList}

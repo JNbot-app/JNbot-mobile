@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Image } from "expo-image";
-import textures from "../../generated/inventory-textures.json";
+import { ItemIcon } from "./ItemIcon";
 import { RichText } from "../RichText";
 import { Txt } from "../ui";
 import { font, spacing } from "../../theme/theme";
@@ -16,8 +15,6 @@ type Props = {
   onClick: (click: ChatClick) => void;
   onButton: (button: number, values: Record<string, DialogValue>) => void;
 };
-
-const textureMap = textures as Record<string, string>;
 
 const initialValues = (inputs: DialogInput[]): Record<string, DialogValue> =>
   Object.fromEntries(
@@ -37,7 +34,7 @@ export function DialogView({ dialog, onClick, onButton }: Props) {
         <View key={i} style={styles.body}>
           {body.item ? (
             <View>
-              <Image source={textureMap[body.item.name] ? { uri: textureMap[body.item.name] } : undefined} style={styles.item} contentFit="contain" />
+              <ItemIcon name={body.item.name} size={32} />
               {body.item.count > 1 ? <Txt style={styles.count}>{body.item.count}</Txt> : null}
             </View>
           ) : null}
@@ -75,7 +72,6 @@ const styles = StyleSheet.create({
   title: { color: "#fff", fontSize: 17, fontWeight: "700", textAlign: "center" },
   body: { flexDirection: "row", alignItems: "center", gap: spacing.sm, maxWidth: "100%" },
   text: { color: "#fff", fontSize: font.size.sm, lineHeight: 21, textAlign: "center", flexShrink: 1 },
-  item: { width: 32, height: 32 },
   count: { position: "absolute", right: -2, bottom: -6, color: "#fff", fontWeight: "900", textShadowColor: "#3f3f3f", textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 0 },
   control: { width: "100%", maxWidth: 320 },
   buttons: { width: "100%", flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },

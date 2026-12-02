@@ -66,7 +66,6 @@ export function AdFreeOfferCard() {
             {removeAdsPrice ? `One-time purchase · ${removeAdsPrice}` : 'One-time purchase'}
           </Txt>
         </View>
-        <NativeIcon sf="chevron.right" material="chevron-right" size={17} color={colors.textMuted} />
       </Pressable>
       <IconButton
         accessibilityLabel="Dismiss remove ads offer"
@@ -81,31 +80,33 @@ export function AdFreeOfferCard() {
 
 const styles = StyleSheet.create({
   row: {
-    marginTop: spacing.md,
+    marginTop: spacing.xl,
     flexDirection: 'row',
     alignItems: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
   },
   offer: {
     flex: 1,
     minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingLeft: spacing.sm,
+    gap: spacing.md,
+    paddingLeft: spacing.md,
     paddingRight: spacing.xs,
   },
   offerPressed: {
     backgroundColor: colors.surfaceHover,
   },
   icon: {
-    width: 34,
-    height: 34,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.md,
+    borderCurve: 'continuous',
     backgroundColor: colors.primarySoft,
   },
   copy: {

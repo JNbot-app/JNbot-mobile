@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, TextInput, View } from 'react-native';
 import { BottomSheet } from '../BottomSheet';
+import { MenuRow } from '../MenuRow';
 import { NativeIcon } from '../NativeIcon';
 import { PickerField } from '../PickerField';
 import { type Choice } from '../PluginOptions';
@@ -18,7 +19,6 @@ import {
 import { colors, font, radii, spacing } from '../../theme/theme';
 
 type Stored = Record<string, any> | undefined;
-type IconProps = React.ComponentProps<typeof NativeIcon>;
 type NameForm = { title: string; initial: string; save: (name: string) => void };
 
 /** Picker choices for a plugin's presets; empty while it has none. */
@@ -168,32 +168,6 @@ export function PresetBar({
   );
 }
 
-function MenuRow({
-  sf,
-  material,
-  title,
-  danger,
-  onPress,
-}: {
-  sf: IconProps['sf'];
-  material: IconProps['material'];
-  title: string;
-  danger?: boolean;
-  onPress: () => void;
-}) {
-  const color = danger ? colors.danger : colors.text;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
-    >
-      <NativeIcon sf={sf} material={material} size={21} color={color} />
-      <Txt variant="heading" style={{ color }}>{title}</Txt>
-    </Pressable>
-  );
-}
-
 function NameSheet({ form, onSave }: { form: NameForm; onSave: (name: string) => void }) {
   const [name, setName] = useState(form.initial);
   const trimmed = name.trim();
@@ -222,16 +196,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   picker: { flex: 1, minWidth: 0 },
   newButton: { alignSelf: 'flex-end' },
-  pressed: { opacity: 0.7 },
   menu: { paddingHorizontal: spacing.md, paddingBottom: spacing.md },
-  menuRow: {
-    minHeight: process.env.EXPO_OS === 'android' ? 52 : 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.md,
-  },
   nameSheet: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg, gap: spacing.md },
   nameInput: {
     minHeight: process.env.EXPO_OS === 'android' ? 52 : 48,

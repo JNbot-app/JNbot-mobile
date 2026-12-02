@@ -2,13 +2,12 @@ import React, { useCallback, useEffect } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
 } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -25,11 +24,14 @@ export function BottomSheet({
   onClose,
   children,
   accessibilityLabel = "Menu",
+  dragHandleOnly = false,
 }: {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
   accessibilityLabel?: string;
+  /** Restrict pan-to-dismiss to the top grab handle so inner lists can scroll freely. */
+  dragHandleOnly?: boolean;
 }) {
   useTheme();
   const { height } = useWindowDimensions();
@@ -78,40 +80,46 @@ export function BottomSheet({
     opacity: Math.max(0, Math.min(1, 1 - translateY.value / (height * 0.55))),
   }));
 
+  const handle = (
+    <View style={styles.handleArea}>
+      <View style={styles.handle} />
+    </View>
+  );
+
+  const sheetBody = (
+    <Animated.View
+      accessibilityViewIsModal
+      accessibilityLabel={accessibilityLabel}
+      style={[styles.sheet, sheetStyle]}
+    >
+      <SafeAreaView style={styles.safe} edges={["bottom", "left", "right"]}>
+        {dragHandleOnly ? <GestureDetector gesture={pan}>{handle}</GestureDetector> : handle}
+        {children}
+      </SafeAreaView>
+    </Animated.View>
+  );
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={dismiss}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.root}
-      >
-        <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
-          <Pressable
-            accessibilityLabel="Close menu"
-            style={StyleSheet.absoluteFill}
-            onPress={dismiss}
-          />
-        </Animated.View>
-        <GestureDetector gesture={pan}>
-          <Animated.View
-            accessibilityViewIsModal
-            accessibilityLabel={accessibilityLabel}
-            style={[styles.sheet, sheetStyle]}
-          >
-            <SafeAreaView edges={["bottom", "left", "right"]}>
-              <View style={styles.handleArea}>
-                <View style={styles.handle} />
-              </View>
-              {children}
-            </SafeAreaView>
+      <GestureHandlerRootView style={styles.root}>
+        <KeyboardAvoidingView behavior="padding" style={styles.root}>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
+            <Pressable
+              accessibilityLabel="Close menu"
+              style={StyleSheet.absoluteFill}
+              onPress={dismiss}
+            />
           </Animated.View>
-        </GestureDetector>
-      </KeyboardAvoidingView>
+          {dragHandleOnly ? sheetBody : <GestureDetector gesture={pan}>{sheetBody}</GestureDetector>}
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -119,8 +127,9 @@ export function BottomSheet({
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
   backdrop: { backgroundColor: colors.overlay },
+  safe: { flexShrink: 1 },
   sheet: {
-    maxHeight: "82%",
+    maxHeight: "85%",
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
     borderWidth: 0,

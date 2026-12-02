@@ -3,13 +3,14 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { BottomSheet } from '../BottomSheet';
 import { PickerField } from '../PickerField';
 import { Button, Txt } from '../ui';
-import { validateNewPlugin } from '../../features/plugins/newPlugin';
+import { PLUGIN_DESCRIPTION_MAX, PLUGIN_NAME_MAX, validateNewPlugin } from '../../features/plugins/newPlugin';
 import type { NewPluginInput } from '../../runtime/JNbotRuntime';
 import { colors, font, radii, spacing } from '../../theme/theme';
 
 const TYPES = [
   { label: 'Plugin', value: 'script', description: 'A full script that runs on its own.' },
   { label: 'Action', value: 'action', description: 'A short script you run while a bot is online.' },
+  { label: 'UI extension', value: 'profileUi', description: 'Adds views to the dashboard, bot panel and player profile.' },
 ];
 const LANGUAGES = [{ label: 'JavaScript', value: 'js' }, { label: 'TypeScript', value: 'ts' }];
 
@@ -59,7 +60,7 @@ export function NewPluginSheet({
           accessibilityLabel="Plugin name"
           value={name}
           onChangeText={setName}
-          maxLength={32}
+          maxLength={PLUGIN_NAME_MAX}
           placeholder="Plugin name"
           placeholderTextColor={colors.textFaint}
           style={styles.input}
@@ -68,7 +69,7 @@ export function NewPluginSheet({
           accessibilityLabel="Plugin description"
           value={description}
           onChangeText={setDescription}
-          maxLength={100}
+          maxLength={PLUGIN_DESCRIPTION_MAX}
           placeholder="What does this plugin do?"
           placeholderTextColor={colors.textFaint}
           style={styles.input}

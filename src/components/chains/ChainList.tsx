@@ -1,11 +1,12 @@
 import React from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { List } from "../List";
 import { NativeIcon } from "../NativeIcon";
 import { Divider, EmptyState, Txt } from "../ui";
 import type { Chain } from "../../store/types";
 import { chainPluginId } from "../../generated/client-contract/chains";
 import { formatDuration } from "../../generated/client-contract/cooldowns";
-import { colors, radii, spacing } from "../../theme/theme";
+import { colors, LIST_END_PADDING, radii, spacing } from "../../theme/theme";
 
 export function ChainList({
   chains,
@@ -19,7 +20,7 @@ export function ChainList({
   onOpen: (chain: Chain) => void;
 }) {
   return (
-    <FlatList
+    <List
       data={chains}
       keyExtractor={(chain) => chain.id}
       contentContainerStyle={chains.length ? styles.list : styles.emptyList}
@@ -58,7 +59,7 @@ export function ChainList({
         <EmptyState
           icon={<NativeIcon sf="link" material="link" size={40} color={colors.textFaint} />}
           title="No chains yet"
-          subtitle="A chain runs several scripts or plugins one after another on each account you select, so a whole routine happens hands-free."
+          subtitle="A chain runs a list of actions in order on each account you pick, so you can start a full routine with one tap."
           actionLabel="Create a chain"
           onAction={onCreate}
         />
@@ -68,8 +69,8 @@ export function ChainList({
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
-  emptyList: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING },
+  emptyList: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: LIST_END_PADDING },
   card: { minHeight: 76, padding: spacing.md, flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.surface, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSubtle },
   cardFirst: { borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, borderCurve: "continuous" },
   cardLast: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: radii.lg, borderBottomRightRadius: radii.lg, borderCurve: "continuous" },

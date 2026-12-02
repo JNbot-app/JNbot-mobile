@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -62,6 +62,8 @@ function loadProductionEnvironment() {
 
   process.env.EXPO_PUBLIC_MONETIZATION_ENV = "production";
   process.env.JNBOT_IOS_MONETIZATION_DISABLED = "true";
+  // The Podfile routes C/C++/Objective-C compiles through ccache when it is installed, so clean builds reuse earlier objects.
+  if (!process.env.USE_CCACHE && spawnSync("ccache", ["--version"]).status === 0) process.env.USE_CCACHE = "1";
 }
 
 function readPlist(path) {
@@ -222,6 +224,8 @@ function buildUnsignedIpa() {
     "ENABLE_DEBUG_DYLIB=NO",
     "SENTRY_DISABLE_AUTO_UPLOAD=true",
     "SENTRY_COPY_OPTIONS_FILE=false",
+    // The ccache compiler wrappers live under REACT_NATIVE_PATH, which only the Pods-based targets define (not the widget).
+    `REACT_NATIVE_PATH=${join(root, "node_modules", "react-native")}`,
   ]);
 
   const appPath = join(derivedDataPath, "Build", "Products", "Release-iphoneos", appName);

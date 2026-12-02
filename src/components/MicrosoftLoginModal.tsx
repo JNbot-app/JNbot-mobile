@@ -53,7 +53,7 @@ export function MicrosoftLoginModal() {
   };
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={actions.clearMicrosoftLogin}>
+    <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={actions.clearMicrosoftLogin}>
       <View style={styles.backdrop}>
         <Card style={styles.card}>
           <ScrollView contentContainerStyle={styles.content}>

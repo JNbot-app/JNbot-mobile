@@ -113,10 +113,6 @@ export const AutomationItemCardComponent: React.FC<AutomationItemCardProps> = ({
     onPress(item);
   };
 
-  const defaultDescription = isPlugin
-    ? 'Configure options and run on desktop.'
-    : 'Runs with this profile’s configuration.';
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -166,9 +162,11 @@ export const AutomationItemCardComponent: React.FC<AutomationItemCardProps> = ({
           ) : null}
         </View>
 
-        <Txt variant="muted" numberOfLines={2} style={styles.description}>
-          {item.description || defaultDescription}
-        </Txt>
+        {item.description ? (
+          <Txt variant="muted" numberOfLines={1} style={styles.description}>
+            {item.description}
+          </Txt>
+        ) : null}
       </View>
 
       <NativeIcon
@@ -185,7 +183,7 @@ export const AutomationItemCard = React.memo(AutomationItemCardComponent);
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: process.env.EXPO_OS === 'android' ? 76 : 72,
+    minHeight: process.env.EXPO_OS === 'android' ? 72 : 68,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

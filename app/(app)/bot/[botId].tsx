@@ -21,10 +21,14 @@ import {
   Txt,
 } from "../../../src/components/ui";
 import { ChatMessage, ChatPartSheet, useChatClickHandler } from "../../../src/components/bot/ChatMessage";
+import { ExtensionOptionsButton } from "../../../src/components/uiExtension/ExtensionOptionsButton";
+import { ExtensionSurface } from "../../../src/components/uiExtension/ExtensionSurface";
+import { useSurfaceExtensions } from "../../../src/hooks/useExtensions";
 import { MinecraftInventory } from "../../../src/components/bot/MinecraftInventory";
 import { BotWorldMap } from "../../../src/components/bot/BotWorldMap";
 import { BotTriggers } from "../../../src/components/bot/BotTriggers";
 import { BotMovement } from "../../../src/components/bot/BotMovement";
+import { BotActivity } from "../../../src/components/bot/BotActivity";
 import { MouseControls } from "../../../src/components/bot/MouseControls";
 import {
   BOT_DETAIL_TABS,
@@ -109,6 +113,13 @@ export default function BotDetail() {
       setTab(initialTab);
     }
   }, [initialTab]);
+  const extension = useSurfaceExtensions("bot");
+  const extensionTabs = useMemo(
+    () => (extension.extensions ?? []).map((item) => ({ id: `ext:${item.pluginId}` as const, label: item.title })),
+    [extension.extensions],
+  );
+  const tabExtension = extension.extensions?.find((item) => tab === `ext:${item.pluginId}`);
+  const extensionProps = useMemo(() => (bot ? { username: bot.username, botId: bot.botId } : undefined), [bot?.username, bot?.botId]);
   const [message, setMessage] = useState("");
   const [scriptActions, setScriptActions] = useState<ScriptAction[]>([]);
   const [selectedAction, setSelectedAction] = useState("");
@@ -179,7 +190,7 @@ export default function BotDetail() {
   }, [bot, connectionState, router]);
   useEffect(() => {
     if (!client || !bot || !connected) return;
-    if (tab === "map" || tab === "triggers" || tab === "actions") return;
+    if (tab === "map" || tab === "triggers" || tab === "actions" || tab === "activity") return;
     const event =
       tab === "chat"
         ? "chat"
@@ -254,10 +265,11 @@ export default function BotDetail() {
         activeTab={tab}
         connected={connected}
         onChange={setTab}
+        extraTabs={extensionTabs}
       />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         {tab === "chat" ? (
           <View style={styles.chatScreen}>
@@ -328,6 +340,9 @@ export default function BotDetail() {
             {tab === "map" && client ? (
               <BotWorldMap bot={bot} client={client} disabled={!connected} />
             ) : null}
+            {tab === "activity" && client ? (
+              <BotActivity bot={bot} client={client} />
+            ) : null}
             {tab === "triggers" && client ? (
               <BotTriggers
                 bot={bot}
@@ -336,6 +351,19 @@ export default function BotDetail() {
               />
             ) : null}
             {tab === "info" ? <Info bot={bot} info={info} /> : null}
+            {tabExtension && extensionProps ? (
+              <React.Fragment key={tabExtension.pluginId}>
+                <View style={styles.extensionBar}>
+                  <ExtensionOptionsButton extension={tabExtension} />
+                </View>
+                <ExtensionSurface
+                  profileKey={extension.profileKey}
+                  pluginId={tabExtension.pluginId}
+                  surface="bot"
+                  props={extensionProps}
+                />
+              </React.Fragment>
+            ) : null}
           </ScrollView>
         )}
       </KeyboardAvoidingView>
@@ -640,6 +668,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },
   chatScreen: { flex: 1, gap: spacing.md, padding: spacing.lg },
+  extensionBar: { flexDirection: "row", justifyContent: "flex-end" },
   notice: {
     padding: spacing.md,
     backgroundColor: colors.primarySoft,

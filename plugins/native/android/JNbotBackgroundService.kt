@@ -52,7 +52,13 @@ class JNbotBackgroundService : Service() {
 
         when (action) {
             ACTION_START -> {
-                startForegroundWithNotification(title, message, details)
+                try {
+                    startForegroundWithNotification(title, message, details)
+                } catch (e: Exception) {
+                    // Android can refuse the promotion (e.g. started from the background).
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 acquireLocks()
                 isRunning = true
             }
@@ -66,7 +72,9 @@ class JNbotBackgroundService : Service() {
             }
         }
 
-        return START_STICKY
+        // The bots live in the app process, so a service the system restarts on its own has
+        // nothing to keep alive and would miss the startForeground deadline.
+        return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? {

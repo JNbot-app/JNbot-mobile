@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useBackgroundPowerSetup } from "../../background/BackgroundPowerSetup";
+import { getManufacturerPowerGuide } from "../../background/ManufacturerPowerGuide";
 import { NativeIcon } from "../NativeIcon";
 import { Button, IconButton, Txt } from "../ui";
 import { colors, font, radii, spacing } from "../../theme/theme";
@@ -11,7 +12,11 @@ type BannerCopy = {
   action: string;
 };
 
-function copyForState(state: ReturnType<typeof useBackgroundPowerSetup>["state"]): BannerCopy {
+function copyForState(
+  state: ReturnType<typeof useBackgroundPowerSetup>["state"],
+  manufacturer?: string,
+): BannerCopy {
+  const guide = getManufacturerPowerGuide(manufacturer);
   switch (state) {
     case "needs-standard-exemption":
       return {
@@ -21,15 +26,15 @@ function copyForState(state: ReturnType<typeof useBackgroundPowerSetup>["state"]
       };
     case "needs-oem-setup":
       return {
-        title: "Finish Vivo / iQOO background setup",
-        description: "In Background power control, choose “Don’t restrict background power usage” for JNbot.",
+        title: `Finish ${guide.name} background setup`,
+        description: guide.instruction,
         action: "Open power settings",
       };
     case "awaiting-oem-confirmation":
       return {
-        title: "Finish Vivo / iQOO background setup",
-        description: "After choosing “Don’t restrict background power usage” for JNbot, confirm it here.",
-        action: "I selected Don’t restrict",
+        title: `Finish ${guide.name} background setup`,
+        description: `${guide.instruction} Then confirm it here.`,
+        action: guide.confirmAction,
       };
     case "error":
       return {
@@ -46,10 +51,11 @@ function copyForState(state: ReturnType<typeof useBackgroundPowerSetup>["state"]
   }
 }
 
-export function BackgroundPowerBanner() {
+export function BackgroundPowerBanner({ style }: { style?: StyleProp<ViewStyle> }) {
   const {
     state,
     visible,
+    powerStatus,
     requestBackgroundAccess,
     confirmManufacturerSetup,
     dismissForCurrentRun,
@@ -65,38 +71,40 @@ export function BackgroundPowerBanner() {
   }, [confirmManufacturerSetup, requestBackgroundAccess, state]);
 
   if (!visible) return null;
-  const copy = copyForState(state);
+  const copy = copyForState(state, powerStatus?.manufacturer);
 
   return (
-    <View style={[styles.banner, expanded && styles.bannerExpanded]}>
+    <View style={[styles.banner, style]}>
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded }}
-          accessibilityLabel={`${expanded ? "Hide" : "Show"} background setup details`}
+          accessibilityLabel={`${copy.title}. ${expanded ? "Hide" : "Show"} details`}
           onPress={() => setExpanded((value) => !value)}
           style={({ pressed }) => [styles.summary, pressed && styles.summaryPressed]}
         >
-          <Txt variant="body" style={styles.title} maxFontSizeMultiplier={1.35}>
+          <NativeIcon sf="exclamationmark.triangle.fill" material="battery-alert" size={18} color={colors.warning} />
+          <Txt variant="none" style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.35}>
             {copy.title}
           </Txt>
-          <Txt variant="label" style={styles.expandLabel}>
-            {expanded ? "Hide" : "Show"}
-          </Txt>
+          <NativeIcon
+            sf={expanded ? "chevron.up" : "chevron.down"}
+            material={expanded ? "expand-less" : "expand-more"}
+            size={16}
+            color={colors.textMuted}
+          />
         </Pressable>
         <IconButton
           bg="transparent"
-          size={48}
           accessibilityLabel="Hide background setup reminder for this run"
           onPress={() => void dismissForCurrentRun()}
-          style={styles.dismiss}
         >
-          <NativeIcon sf="xmark" material="close" size={20} color={colors.textMuted} />
+          <NativeIcon sf="xmark" material="close" size={18} color={colors.textMuted} />
         </IconButton>
       </View>
       {expanded ? (
         <View style={styles.details}>
-          <Txt variant="muted" style={styles.description} maxFontSizeMultiplier={1.35}>
+          <Txt variant="muted" maxFontSizeMultiplier={1.35}>
             {copy.description}
           </Txt>
           <View style={styles.actions}>
@@ -109,9 +117,9 @@ export function BackgroundPowerBanner() {
             {state === "awaiting-oem-confirmation" ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Open Vivo or iQOO power settings again"
+                accessibilityLabel="Open power settings again"
                 onPress={() => void requestBackgroundAccess()}
-                style={({ pressed }) => [styles.secondaryAction, pressed && styles.secondaryActionPressed]}
+                style={({ pressed }) => [styles.secondaryAction, pressed && styles.summaryPressed]}
               >
                 <Txt variant="label" style={styles.secondaryActionText}>Open settings again</Txt>
               </Pressable>
@@ -125,17 +133,11 @@ export function BackgroundPowerBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    marginBottom: spacing.md,
     paddingLeft: spacing.md,
-    paddingRight: spacing.xs,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderSubtle,
-    backgroundColor: colors.surfaceAlt,
+    borderRadius: radii.lg,
+    backgroundColor: colors.warningSoft,
     borderCurve: "continuous",
   },
-  bannerExpanded: { paddingBottom: spacing.sm },
   header: { flexDirection: "row", alignItems: "center" },
   summary: {
     flex: 1,
@@ -143,17 +145,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: spacing.sm,
   },
-  summaryPressed: { opacity: 0.72 },
-  title: { fontSize: font.size.sm, lineHeight: 20, fontWeight: "600", color: colors.textMuted },
-  expandLabel: { color: colors.textFaint },
-  details: { gap: spacing.sm, paddingRight: spacing.sm, paddingBottom: spacing.xs },
-  description: { lineHeight: 19 },
-  dismiss: { marginRight: -4 },
+  summaryPressed: { opacity: 0.7 },
+  title: { flexShrink: 1, fontSize: font.size.sm, fontWeight: font.weight.semibold, color: colors.text },
+  details: { gap: spacing.md, paddingRight: spacing.md, paddingBottom: spacing.md },
   actions: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  secondaryAction: { minHeight: 48, justifyContent: "center", paddingHorizontal: spacing.xs },
-  secondaryActionPressed: { opacity: 0.7 },
+  secondaryAction: { minHeight: 44, justifyContent: "center" },
   secondaryActionText: { color: colors.textMuted, textDecorationLine: "underline" },
 });

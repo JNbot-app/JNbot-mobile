@@ -10,11 +10,15 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { actions, type ToastMessage, useStore } from "../store/store";
 import { Txt } from "./ui";
+import { NativeIcon } from "./NativeIcon";
 import { colors, font, radii, spacing, palette } from "../theme/theme";
+
+const isAndroid = Platform.OS === "android";
+// Keep Android snackbars clear of the Material 3 bottom navigation bar.
+const ANDROID_SNACKBAR_OFFSET = 92;
 
 export function ToastViewport() {
   const toast = useStore((state) => state.toasts[0]);
@@ -28,7 +32,9 @@ export function ToastViewport() {
       pointerEvents="box-none"
       style={[
         styles.viewport,
-        { top: insets.top + (Platform.OS === "android" ? 10 : 8) },
+        isAndroid
+          ? { bottom: insets.bottom + ANDROID_SNACKBAR_OFFSET }
+          : { top: insets.top + 8 },
       ]}
     >
       <ToastItem
@@ -48,9 +54,10 @@ function ToastItem({
   autoDismissMs: number;
 }) {
   const reducedMotion = useReducedMotion();
-  const translateY = useSharedValue(reducedMotion ? 0 : -50);
+  const hiddenOffset = isAndroid ? 50 : -50;
+  const translateY = useSharedValue(reducedMotion ? 0 : hiddenOffset);
   const opacity = useSharedValue(reducedMotion ? 1 : 0);
-  const scale = useSharedValue(reducedMotion ? 1 : 0.92);
+  const scale = useSharedValue(reducedMotion ? 1 : 0.94);
   // Gesture callbacks run as worklets. Keep their mutable guard in a shared
   // value instead of a React ref, which would be frozen when captured.
   const dismissing = useSharedValue(false);
@@ -65,13 +72,13 @@ function ToastItem({
     }
 
     opacity.value = withTiming(0, { duration: 160 });
-    scale.value = withTiming(0.92, { duration: 180 });
-    translateY.value = withTiming(-50, { duration: 180 }, (finished) => {
+    scale.value = withTiming(0.94, { duration: 180 });
+    translateY.value = withTiming(hiddenOffset, { duration: 180 }, (finished) => {
       if (finished) {
         runOnJS(actions.dismissToast)(toast.id);
       }
     });
-  }, [dismissing, reducedMotion, toast.id]);
+  }, [dismissing, hiddenOffset, opacity, reducedMotion, scale, toast.id, translateY]);
 
   useEffect(() => {
     // Haptic feedback
@@ -102,16 +109,28 @@ function ToastItem({
   const panGesture = Gesture.Pan()
     .onUpdate((event) => {
       if (dismissing.value) return;
-      if (event.translationY < 0) {
-        translateY.value = event.translationY;
-        opacity.value = Math.max(0.15, 1 + event.translationY / 60);
+      if (isAndroid) {
+        if (event.translationY > 0) {
+          translateY.value = event.translationY;
+          opacity.value = Math.max(0.15, 1 - event.translationY / 60);
+        } else {
+          translateY.value = Math.max(-10, event.translationY * 0.25);
+        }
       } else {
-        translateY.value = Math.min(10, event.translationY * 0.25);
+        if (event.translationY < 0) {
+          translateY.value = event.translationY;
+          opacity.value = Math.max(0.15, 1 + event.translationY / 60);
+        } else {
+          translateY.value = Math.min(10, event.translationY * 0.25);
+        }
       }
     })
     .onEnd((event) => {
       if (dismissing.value) return;
-      if (event.translationY < -15 || event.velocityY < -300) {
+      const shouldDismiss = isAndroid
+        ? event.translationY > 15 || event.velocityY > 300
+        : event.translationY < -15 || event.velocityY < -300;
+      if (shouldDismiss) {
         runOnJS(dismiss)();
       } else {
         translateY.value = withSpring(0, { damping: 18, stiffness: 220 });
@@ -140,7 +159,7 @@ function ToastItem({
         accessibilityLabel={toast.title}
         style={[styles.pill, animatedStyle]}
       >
-        <Ionicons name={meta.icon} size={20} color={meta.color} />
+        <NativeIcon sf={meta.sf} material={meta.material} size={20} color={meta.color} />
         <Txt variant="body" numberOfLines={2} style={styles.title}>
           {toast.title}
         </Txt>
@@ -154,23 +173,31 @@ export function getToastSeverityMeta(type: string) {
     return {
       color: colors.success,
       icon: "checkmark-circle" as const,
+      sf: "checkmark.circle.fill" as const,
+      material: "check-circle" as const,
     };
   }
   if (type === "error") {
     return {
       color: colors.danger,
       icon: "alert-circle" as const,
+      sf: "exclamationmark.circle.fill" as const,
+      material: "error" as const,
     };
   }
   if (type === "warning") {
     return {
       color: colors.warning,
       icon: "warning" as const,
+      sf: "exclamationmark.triangle.fill" as const,
+      material: "warning" as const,
     };
   }
   return {
     color: colors.info,
     icon: "information-circle" as const,
+    sf: "info.circle.fill" as const,
+    material: "info" as const,
   };
 }
 
@@ -188,11 +215,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
     backgroundColor: colors.bgElevated,
-    borderRadius: radii.xl,
+    borderRadius: isAndroid ? radii.md : radii.xl,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm + 3,
-    borderWidth: 1,
+    borderWidth: isAndroid ? 0 : 1,
     borderColor: colors.border,
+    width: isAndroid ? "100%" : undefined,
     maxWidth: 420,
     // iOS shadow
     shadowColor: palette.black,
@@ -200,7 +228,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 10,
     // Android elevation
-    elevation: 12,
+    elevation: 6,
   },
   title: {
     fontSize: font.size.sm,

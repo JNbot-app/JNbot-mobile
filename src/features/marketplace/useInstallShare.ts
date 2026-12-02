@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import {
   defaultPluginAction,
   previewNeedsCheck,
+  shareInstallProfile,
   type MarketEntry,
   type ShareInstallInput,
   type SharePluginAction,
@@ -55,7 +56,7 @@ export function useInstallShare() {
           acceptUnverified: true,
         })),
         trustPublisher,
-        ...(preview.kind === 'chain' || preview.kind === 'trigger' ? { profileKey: profileKey ?? undefined } : {}),
+        ...shareInstallProfile(preview.kind, profileKey),
       } satisfies ShareInstallInput);
       await activateInstalled(preview.kind, localRef);
     },

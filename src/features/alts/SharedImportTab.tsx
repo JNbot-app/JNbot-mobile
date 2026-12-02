@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  FlatList,
   Modal,
   Pressable,
   StyleSheet,
@@ -8,6 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { List } from '../../components/List';
 import { Ionicons } from '@expo/vector-icons';
 import { MCAvatar } from '../../components/MCAvatar';
 import { Button, EmptyState, Txt } from '../../components/ui';
@@ -173,7 +173,7 @@ export function SharedImportTab({
 
       <Txt variant="faint">{selectedUsernames.length} of {entries.length} selected</Txt>
 
-      <FlatList
+      <List
         data={filteredEntries}
         keyExtractor={(item) => item.username}
         keyboardShouldPersistTaps="handled"
@@ -245,6 +245,8 @@ export function SharedImportTab({
         visible={batchModalVisible}
         transparent
         animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={() => setBatchModalVisible(false)}
       >
         <View style={styles.modalBackdrop}>
