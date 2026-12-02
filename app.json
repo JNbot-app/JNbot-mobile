@@ -32,7 +32,7 @@
     },
     "android": {
       "package": "com.jnbot.app",
-      "versionCode": 31,
+      "versionCode": 32,
       "adaptiveIcon": {
         "backgroundColor": "#08090A",
         "foregroundImage": "./assets/android-icon-foreground.png",

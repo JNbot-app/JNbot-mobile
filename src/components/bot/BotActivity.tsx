@@ -54,6 +54,7 @@ export function BotActivity({ bot, client }: { bot: ActiveBot; client: JNbotClie
   return (
     <View style={styles.root}>
       <View style={styles.header}>
+        {activity.name ? <Txt variant="heading">{activity.name}</Txt> : null}
         <Badge {...stateBadge(activity.state)} />
         <Txt variant="muted">for {formatActivityAge(hostNow - activity.startedAt)}</Txt>
       </View>

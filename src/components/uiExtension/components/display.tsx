@@ -22,21 +22,23 @@ const TYPE_COLOR: Record<string, () => string> = {
   danger: () => colors.danger,
 };
 
+/** Only set keys may be passed: an `undefined` value would wipe the theme's text style. */
 export function Text({ p, c }: UiComponentProps) {
-  const size = { small: font.size.sm, large: font.size.lg }[str(p.size)];
+  const color = toneColor(p.color) ?? TYPE_COLOR[str(p.type)]?.();
+  const fontSize = { small: font.size.sm, large: font.size.lg }[str(p.size)];
   return (
     <Txt
       selectable={!!p.copyable}
       numberOfLines={p.ellipsis ? 1 : undefined}
-      style={{
-        color: toneColor(p.color) ?? TYPE_COLOR[str(p.type)]?.(),
-        fontSize: size,
-        fontWeight: p.strong ? font.weight.semibold : undefined,
-        fontStyle: p.italic ? "italic" : undefined,
-        textDecorationLine: p.strike ? "line-through" : undefined,
-        fontFamily: p.code ? "Menlo" : undefined,
-        fontVariant: p.mono ? ["tabular-nums"] : undefined,
-      }}
+      style={[
+        color && { color },
+        fontSize && { fontSize },
+        !!p.strong && styles.strong,
+        !!p.italic && styles.italic,
+        !!p.strike && styles.strike,
+        !!p.code && styles.code,
+        !!p.mono && styles.mono,
+      ]}
     >
       <InlineChildren nodes={c} />
     </Txt>
@@ -56,7 +58,7 @@ export function McText({ p, c }: UiComponentProps) {
   const spans = useMemo(() => parseMcText(str(p.text) || textOf(c)), [p.text, c]);
   const light = !isDarkTheme();
   return (
-    <Txt style={{ fontWeight: p.strong ? font.weight.semibold : undefined }}>
+    <Txt style={!!p.strong && styles.strong}>
       {spans.map((span, i) => (
         <RNText
           key={i}
@@ -287,7 +289,7 @@ export function Alert({ p }: UiComponentProps) {
     <View style={[styles.alert, { backgroundColor: toneBackground(toneName) }]}>
       {p.showIcon !== false && icon(ALERT_ICONS[tone], color, 16)}
       <View style={styles.flex}>
-        <Txt style={{ fontWeight: description ? font.weight.semibold : undefined }}>{str(p.message)}</Txt>
+        <Txt style={!!description && styles.strong}>{str(p.message)}</Txt>
         {description ? <Txt variant="muted">{description}</Txt> : null}
       </View>
     </View>
@@ -321,6 +323,11 @@ export function McItem({ p }: UiComponentProps) {
 }
 
 const styles = StyleSheet.create({
+  strong: { fontWeight: font.weight.semibold },
+  italic: { fontStyle: "italic" },
+  strike: { textDecorationLine: "line-through" },
+  code: { fontFamily: "Menlo" },
+  mono: { fontVariant: ["tabular-nums"] },
   alert: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.md, borderRadius: radii.md },
   item: { alignItems: "center", justifyContent: "center", borderRadius: radii.sm, backgroundColor: colors.surfaceAlt },
   itemCount: { position: "absolute", right: 1, bottom: 0, fontSize: 10, fontWeight: font.weight.bold, lineHeight: 12 },
