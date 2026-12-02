@@ -1,4 +1,7 @@
 jest.mock('@sentry/react-native', () => ({ captureException: jest.fn() }));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 jest.mock('@expo/vector-icons', () => ({
   Ionicons: () => null,
   MaterialIcons: () => null,
