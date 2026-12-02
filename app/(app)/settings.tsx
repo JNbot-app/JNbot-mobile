@@ -234,6 +234,9 @@ export default function Settings() {
           {row("storage", "cloud", "cloud-queue", storageStatus?.mode === "dropbox" ? "Dropbox sync" : "Device storage")}
         </SettingsGroup>
       ) : null}
+      <Txt variant="faint">
+        Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Textures from Faithful 32x (faithfulpack.net).
+      </Txt>
     </>
   );
 

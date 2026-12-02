@@ -28,6 +28,7 @@
     "messaging/Messenger.ts": "c553965f10f9c43bc8be4aff52963849bd01b3134c5367c12eeb236ef1e31bd3"
   },
   "assets": {
-    "inventory-textures.json": "469dafae13930bfd6ad631d0dd5c2beecc852a9b9bc366b974c0bfeafbb6c0f7"
+    "items.json": "2e23da5a0a9f154a109d9d8a851ba09caeb2cf2ad64f6082c0bb2b752d4ab9c3",
+    "items.webp": "bc4f99ac6ed49bcf67e620a6bdffa4e0512337354d0a23b9d6499cdafcca0945"
   }
 }

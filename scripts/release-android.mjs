@@ -150,7 +150,8 @@ function buildProductionArtifact() {
   cleanGeneratedAndroidBuild();
 
   const gradleCommand = process.platform === "win32" ? "android/gradlew.bat" : "./android/gradlew";
-  run(gradleCommand, ["--no-daemon", "--max-workers=2", "-p", "android", "bundleRelease"]);
+  // The build cache lives in ~/.gradle, so unchanged task outputs are reused even after the clean above.
+  run(gradleCommand, ["--no-daemon", "--build-cache", "--max-workers=4", "-p", "android", "bundleRelease"]);
   validateArtifact();
 }
 

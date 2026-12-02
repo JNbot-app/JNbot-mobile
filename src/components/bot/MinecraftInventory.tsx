@@ -3,7 +3,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } fro
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { getTextureSource } from "./itemTextures";
+import { ItemIcon, hasItemIcon } from "./ItemIcon";
 import {
   inventorySections,
   itemAbbreviation,
@@ -250,9 +250,6 @@ const ItemSlot = React.memo(function ItemSlot({
   onPress: (slot: number) => void;
   onLongPress: (slot: number) => void;
 }) {
-  const [failedName, setFailedName] = useState<string | null>(null);
-  const source = getTextureSource(item?.name);
-  const failed = Boolean(item?.name && failedName === item.name);
   const handlePress = useCallback(() => onPress(slot), [onPress, slot]);
   const handleLongPress = useCallback(() => onLongPress(slot), [onLongPress, slot]);
 
@@ -266,15 +263,8 @@ const ItemSlot = React.memo(function ItemSlot({
       delayLongPress={330}
       style={[styles.slot, { width: size, height: size }, selected && styles.selectedSlot]}
     >
-      {item ? source && !failed ? (
-        <Image
-          source={source}
-          recyclingKey={item.name}
-          cachePolicy="memory-disk"
-          contentFit="contain"
-          style={{ width: size - 8, height: size - 8 }}
-          onError={() => item?.name && setFailedName(item.name)}
-        />
+      {item ? hasItemIcon(item.name) ? (
+        <ItemIcon name={item.name} size={size - 8} />
       ) : (
         <Txt style={[styles.abbreviation, { fontSize: Math.max(8, size * 0.22) }]} numberOfLines={1}>
           {itemAbbreviation(item.name || item.displayName)}

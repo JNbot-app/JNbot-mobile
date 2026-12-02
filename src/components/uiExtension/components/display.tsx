@@ -9,8 +9,7 @@ import {
 } from "../../../generated/client-contract/uiExtension";
 import { Badge, EmptyState, Txt } from "../../ui";
 import { MCAvatar } from "../../MCAvatar";
-import { Image as ExpoImage } from "expo-image";
-import { getTextureSource } from "../../bot/itemTextures";
+import { ItemIcon, hasItemIcon } from "../../bot/ItemIcon";
 import { colors, font, isDarkTheme, radii, spacing } from "../../../theme/theme";
 import { Children, InlineChildren, NodeView, UiViewContext, textOf, useHandler, type UiComponentProps } from "../UiView";
 import { icon, num, records, str, toneBackground, toneColor } from "./style";
@@ -302,11 +301,10 @@ export function McItem({ p }: UiComponentProps) {
   const size = Math.min(64, Math.max(16, num(p.size) ?? 28));
   const count = num(p.count);
   const label = str(p.label);
-  const source = getTextureSource(name);
   const glyph = (
     <View style={[styles.item, { width: size, height: size }]}>
-      {source ? (
-        <ExpoImage source={source} contentFit="contain" style={{ width: size - 4, height: size - 4 }} accessibilityLabel={label || name} />
+      {hasItemIcon(name) ? (
+        <ItemIcon name={name} size={size - 4} label={label || name} />
       ) : (
         <Txt variant="faint" style={{ fontSize: Math.max(10, Math.round(size * 0.4)) }}>?</Txt>
       )}
