@@ -9,11 +9,16 @@ import type { DialogInput, DialogValue, ScreenPrompt } from "../../features/inve
 import { ChatMessage } from "./ChatMessage";
 import { DialogInputField } from "./DialogInputField";
 import { McButton } from "./McButton";
+import { PixelDialog } from "./PixelDialog";
+import { useMcFonts, type TextureRequest } from "./useMcFonts";
 
 type Props = {
   dialog: Extract<ScreenPrompt, { kind: "dialog" }>;
   onClick: (click: ChatClick) => void;
   onButton: (button: number, values: Record<string, DialogValue>) => void;
+  /** Text clicks the bot runs (`custom`), by index */
+  onPromptClick: (index: number) => void;
+  requestTextures: TextureRequest;
 };
 
 const initialValues = (inputs: DialogInput[]): Record<string, DialogValue> =>
@@ -22,9 +27,27 @@ const initialValues = (inputs: DialogInput[]): Record<string, DialogValue> =>
   );
 
 /** Server dialog (1.21.6+): notice, confirmation, multi action, dialog list. */
-export function DialogView({ dialog, onClick, onButton }: Props) {
+export function DialogView({ dialog, onClick, onButton, onPromptClick, requestTextures }: Props) {
   const [values, setValues] = useState(() => initialValues(dialog.inputs));
+  const fonts = useMcFonts(requestTextures, dialog.glyphs);
   const onPress = ({ click }: ChatPart) => click && onClick(click);
+  const press = (button: number) => {
+    const { click } = dialog.buttons[button];
+    if (click) onClick(click);
+    onButton(button, values);
+  };
+
+  if (dialog.glyphs)
+    return fonts ? (
+      <PixelDialog
+        dialog={dialog}
+        fonts={fonts}
+        values={values}
+        setValue={(key, value) => setValues((prev) => ({ ...prev, [key]: value }))}
+        onClick={(click) => (click.action === "custom" ? onPromptClick(Number(click.value)) : onClick(click as ChatClick))}
+        onButton={press}
+      />
+    ) : null;
   const columns = Math.max(1, Math.min(dialog.columns, dialog.buttons.length, 2)); // narrow screens: max 2
 
   return (
@@ -55,10 +78,7 @@ export function DialogView({ dialog, onClick, onButton }: Props) {
           <View key={i} style={{ width: `${100 / columns}%`, padding: 4 }}>
             <McButton
               label={button.label}
-              onPress={() => {
-                if (button.click) onClick(button.click);
-                onButton(i, values);
-              }}
+              onPress={() => press(i)}
             />
           </View>
         ))}

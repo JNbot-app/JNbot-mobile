@@ -85,6 +85,8 @@
       "./plugins/withLocalBackend",
       "./plugins/withBackgroundService",
       "./plugins/withXcodeNodePath",
+      "./plugins/withPodsDeploymentTarget",
+      "./plugins/withSceneLifecycle",
       "@bacons/apple-targets",
       "./plugins/withAndroidArchitectures",
       [

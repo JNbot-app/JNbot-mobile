@@ -49,6 +49,9 @@ type Props = {
 const BLOCK_SIZE = 4;
 const MAP_EDGE_REVEAL = 40;
 const CHUNK_UPDATE_INTERVAL_MS = 250;
+// Block id -> name per Minecraft version, to color the map's block ids.
+const blockNamesByVersion = new Map<string, (string | null)[]>();
+
 const EMPTY_MAP_MOVEMENT: MapMovement = { yaw: 0, jump: false, sneak: false, sprint: false, forward: false, back: false, left: false, right: false, isPathfinding: false };
 
 export function BotWorldMap({ bot, client, disabled }: Props) {
@@ -58,6 +61,7 @@ export function BotWorldMap({ bot, client, disabled }: Props) {
   botRef.current = bot;
   const [chunks, setChunks] = useState<WorldChunks>(() => initialCache?.chunks ?? {});
   const [player, setPlayer] = useState<WorldPosition>(() => initialCache?.player ?? { x: 0, z: 0 });
+  const [blockNames, setBlockNames] = useState(() => blockNamesByVersion.get(bot.version) ?? []);
   const [movement, setMovement] = useState<MapMovement>(() => get().botMovement[bot.botId] ?? EMPTY_MAP_MOVEMENT);
   const [moving, setMoving] = useState(false);
   const [jumping, setJumping] = useState(false);
@@ -103,7 +107,15 @@ export function BotWorldMap({ bot, client, disabled }: Props) {
     updateJournal.current = [];
     collectingUpdates.current = true;
     try {
-      const dump = await client.botAction<unknown>(botRef.current, "getChunkDump", [], true);
+      const { version } = botRef.current;
+      const [dump, names] = await Promise.all([
+        client.botAction<unknown>(botRef.current, "getChunkDump", [], true),
+        blockNamesByVersion.get(version) ?? client.botAction<(string | null)[]>(botRef.current, "getMapBlockNames", [], true),
+      ]);
+      if (names) {
+        blockNamesByVersion.set(version, names);
+        setBlockNames(names);
+      }
       const snapshot = normalizeChunkDump(dump);
       const currentUpdates = updateJournal.current;
       collectingUpdates.current = false;
@@ -202,7 +214,7 @@ export function BotWorldMap({ bot, client, disabled }: Props) {
     };
   }, [bot.botId, bot.MESSAGE_ADDRESS, client, entitiesEnabled]);
 
-  const map = useMemo(() => buildWorldMapSvg(chunks, bot.version), [chunks, bot.version]);
+  const map = useMemo(() => buildWorldMapSvg(chunks, bot.version, blockNames), [chunks, bot.version, blockNames]);
   const latestCacheValue = useRef({ chunks, player, map });
   latestCacheValue.current = { chunks, player, map };
 
