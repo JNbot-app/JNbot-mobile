@@ -89,6 +89,7 @@
       "./plugins/withSceneLifecycle",
       "@bacons/apple-targets",
       "./plugins/withAndroidArchitectures",
+      "./plugins/withGradleDaemonJvm",
       [
         "@sentry/react-native/expo",
         {
