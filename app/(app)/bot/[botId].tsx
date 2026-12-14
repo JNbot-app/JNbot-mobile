@@ -235,8 +235,8 @@ export default function BotDetail() {
       commands?.stopScript(parentScript.instanceId);
     }
   };
-  const botAction = (action: BotAction, data?: unknown[]) =>
-    client?.botAction(bot, action, data);
+  const botAction = (action: BotAction, data?: unknown[], returnValue?: boolean) =>
+    client?.botAction(bot, action, data, returnValue);
   const scriptControls = parentScript?.controls ?? 0;
   const toggleControl = scriptControls & ScriptControl.PAUSE
     ? { label: "Pause" as const, control: ScriptControl.PAUSE }

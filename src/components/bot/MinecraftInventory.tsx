@@ -23,7 +23,7 @@ import { colors, radii, spacing } from "../../theme/theme";
 type Props = {
   inventory?: InventoryPacket;
   disabled: boolean;
-  onAction: (action: BotAction, data?: unknown[]) => void;
+  onAction: (action: BotAction, data?: unknown[], returnValue?: boolean) => Promise<unknown> | void;
 };
 
 export function MinecraftInventory({ inventory, disabled, onAction }: Props) {
@@ -78,7 +78,13 @@ export function MinecraftInventory({ inventory, disabled, onAction }: Props) {
       {!inventory ? (
         <InventoryLoading size={size} />
       ) : inventory.prompt ? (
-        <PromptScreen prompt={inventory.prompt} disabled={disabled} onClick={promptClick} onAction={onAction} />
+        <PromptScreen
+          prompt={inventory.prompt}
+          disabled={disabled}
+          onClick={promptClick}
+          onAction={onAction}
+          requestTextures={(keys) => Promise.resolve(onAction("promptTextures", [keys], true)) as Promise<Record<string, string | null> | undefined>}
+        />
       ) : (
       <View style={styles.frame}>
         {inventory.map ? (

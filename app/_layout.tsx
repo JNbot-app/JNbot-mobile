@@ -11,7 +11,7 @@ import React, { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { Stack } from 'expo-router';
+import { Stack, useNavigationContainerRef } from 'expo-router';
 import { ConnectionProvider } from '../src/net/ConnectionProvider';
 import { loadSavedTheme, useTheme } from '../src/theme/theme';
 import { AppFeedbackProvider } from '../src/components/AppFeedback';
@@ -23,6 +23,8 @@ import { SystemNotifications } from '../src/notifications/SystemNotifications';
 import * as Sentry from '@sentry/react-native';
 
 const diagnostics = process.env.EXPO_PUBLIC_SENTRY_DIAGNOSTICS === 'true';
+// Adds "Navigation to <route>" breadcrumbs so crashes name the screen.
+const navigationIntegration = Sentry.reactNavigationIntegration();
 
 Sentry.init({
   dsn: 'https://e312129933b58c0e11d69890461adb88@o530070.ingest.us.sentry.io/4511891866386432',
@@ -32,14 +34,21 @@ Sentry.init({
   tracesSampleRate: diagnostics ? 1 : 0,
   replaysSessionSampleRate: diagnostics ? 1 : 0,
   replaysOnErrorSampleRate: 0,
+  attachViewHierarchy: true,
+  integrations: [navigationIntegration],
 });
 
 export default Sentry.wrap(function RootLayout() {
   const { colors, isDark } = useTheme();
+  const navigationRef = useNavigationContainerRef();
 
   useEffect(() => {
     void loadSavedTheme();
   }, []);
+
+  useEffect(() => {
+    navigationIntegration.registerNavigationContainer(navigationRef);
+  }, [navigationRef]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>

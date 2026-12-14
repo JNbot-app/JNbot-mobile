@@ -4,16 +4,18 @@ import type { DialogValue, ScreenPrompt } from "../../features/inventory";
 import { BookView } from "./BookView";
 import { DialogView } from "./DialogView";
 import { SignEditor } from "./SignEditor";
+import type { TextureRequest } from "./useMcFonts";
 
 type Props = {
   prompt: ScreenPrompt;
   disabled: boolean;
   onClick: (click: ChatClick) => void;
-  onAction: (action: "updateSign" | "dialogAction" | "closePrompt", data?: unknown[]) => void;
+  onAction: (action: "updateSign" | "dialogAction" | "closePrompt" | "promptClick", data?: unknown[]) => void;
+  requestTextures: TextureRequest;
 };
 
 /** Input screen the server opened; replaces the window like it does in vanilla. */
-export function PromptScreen({ prompt, disabled, onClick, onAction }: Props) {
+export function PromptScreen({ prompt, disabled, onClick, onAction, requestTextures }: Props) {
   switch (prompt.kind) {
     case "sign": {
       const { x, y, z } = prompt.position;
@@ -30,6 +32,8 @@ export function PromptScreen({ prompt, disabled, onClick, onAction }: Props) {
           dialog={prompt}
           onClick={onClick}
           onButton={(button: number, values: Record<string, DialogValue>) => onAction("dialogAction", [{ button, values }])}
+          onPromptClick={(index) => onAction("promptClick", [index])}
+          requestTextures={requestTextures}
         />
       );
   }

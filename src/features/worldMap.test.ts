@@ -10,10 +10,18 @@ import {
   worldToMapPoint,
   worldToScreenPosition,
   getWorldTileHeight,
+  getBlockColors,
 } from "./worldMap";
 
 
 
+
+const names = (entries: Record<number, string>) => {
+  const list: (string | null)[] = [];
+  for (const [id, name] of Object.entries(entries)) list[Number(id)] = name;
+  return list;
+};
+const STONE = names({ 1: "stone" });
 
 describe("world map data", () => {
   const decodeSvg = (uri: string) => {
@@ -51,19 +59,19 @@ describe("world map data", () => {
     const chunks = Object.fromEntries(
       Array.from({ length: 26 }, (_, index) => [`${index},0`, [65538]]),
     );
-    const result = buildWorldMapSvg(chunks);
+    const result = buildWorldMapSvg(chunks, undefined, STONE);
     expect(result?.bounds).toEqual({ minX: 0, minZ: 0, width: 416, height: 16 });
     expect(result?.chunkCount).toBe(26);
 
     const overflowing = Array(256).fill(0);
     overflowing[128] = 2;
-    const svg = decodeSvg(buildWorldMapSvg({ "0,0": overflowing })!.uri);
+    const svg = decodeSvg(buildWorldMapSvg({ "0,0": overflowing }, undefined, STONE)!.uri);
     expect(svg).not.toContain("M0 16");
   });
 
   it("collapses adjacent blocks into compact horizontal runs", () => {
     const uniformChunk = Array(128).fill((1 << 16) | 1);
-    const image = buildWorldMapSvg({ "0,0": uniformChunk })!;
+    const image = buildWorldMapSvg({ "0,0": uniformChunk }, undefined, STONE)!;
     const svg = decodeSvg(image.uri);
 
     expect(svg.match(/h16v1h-16z/g)).toHaveLength(16);
@@ -72,7 +80,7 @@ describe("world map data", () => {
 
   it("reuses a completed render while the chunk snapshot is unchanged", () => {
     const chunks = { "0,0": [(1 << 16) | 1] };
-    expect(buildWorldMapSvg(chunks, "1.21.1")).toBe(buildWorldMapSvg(chunks, "1.21.1"));
+    expect(buildWorldMapSvg(chunks, "1.21.1", STONE)).toBe(buildWorldMapSvg(chunks, "1.21.1", STONE));
   });
 
   it("renders authentic Minecraft block texture colors for known blocks across versions", () => {
@@ -80,7 +88,7 @@ describe("world map data", () => {
     const testChunk21 = Array(256).fill(0);
     testChunk21[0] = (1 << 16) | 8; // (0,0)=stone, (1,0)=grass_block
     testChunk21[1] = (35 << 16) | 0; // (2,0)=water
-    const svg21 = decodeSvg(buildWorldMapSvg({ "0,0": testChunk21 }, "1.21.1")!.uri);
+    const svg21 = decodeSvg(buildWorldMapSvg({ "0,0": testChunk21 }, "1.21.1", names({ 1: "stone", 8: "grass_block", 35: "water" }))!.uri);
     expect(svg21).toContain('fill="#7d7d7d"');
     expect(svg21).toContain('fill="#476d3d"');
     expect(svg21).toContain('fill="#4f66a1"');
@@ -88,17 +96,26 @@ describe("world map data", () => {
     // 1.18 test: water in 1.18 is block id 26 -> #283bf3
     const testChunk18 = Array(256).fill(0);
     testChunk18[0] = (26 << 16) | 1;
-    const svg18 = decodeSvg(buildWorldMapSvg({ "0,0": testChunk18 }, "1.18.2")!.uri);
+    const svg18 = decodeSvg(buildWorldMapSvg({ "0,0": testChunk18 }, "1.18.2", names({ 1: "stone", 26: "water" }))!.uri);
     expect(svg18).toContain('fill="#283bf3"');
     expect(svg18).toContain('fill="#7d7d7d"');
   });
 
+  it("colors blocks by the bot's own block ids", () => {
+    // 1.20.6 ids differ from the 1.21 map's version: cherry_leaves is id 87 there.
+    const chunk = Array(256).fill(0);
+    chunk[0] = 87 << 16;
+    const svg = decodeSvg(buildWorldMapSvg({ "0,0": chunk }, "1.20.6", names({ 87: "cherry_leaves" }))!.uri);
+    expect(svg).toContain(`fill="${getBlockColors("1.21", ["cherry_leaves"])[0]}"`);
+  });
+
   it("resolves Minecraft version to nearest compatible texture set", () => {
     expect(resolveMinecraftVersion("1.21.4")).toBe("1.21");
-    expect(resolveMinecraftVersion("1.20.2")).toBe("1.18");
-    expect(resolveMinecraftVersion("1.19")).toBe("1.18");
+    expect(resolveMinecraftVersion("1.20.6")).toBe("1.21");
+    expect(resolveMinecraftVersion("1.19")).toBe("1.21");
     expect(resolveMinecraftVersion("1.18.2")).toBe("1.18");
-    expect(resolveMinecraftVersion("1.17.1")).toBe("1.16");
+    expect(resolveMinecraftVersion("1.17.1")).toBe("1.18");
+    expect(resolveMinecraftVersion("1.13.2")).toBe("1.16");
     expect(resolveMinecraftVersion("1.16.5")).toBe("1.16");
     expect(resolveMinecraftVersion("1.12.2")).toBe("1.8");
     expect(resolveMinecraftVersion("1.8.9")).toBe("1.8");
@@ -136,7 +153,7 @@ describe("world map data", () => {
     chunk[128] = (64 << 16) | 65;
     chunk[128 + 8] = 62 << 16;
 
-    const svg = decodeSvg(buildWorldMapSvg({ "0,0": chunk }, "1.21.1")!.uri);
+    const svg = decodeSvg(buildWorldMapSvg({ "0,0": chunk }, "1.21.1", STONE)!.uri);
     expect(svg).toContain('fill="rgba(255, 255, 255, 0.09)"');
     expect(svg).toContain('fill="rgba(0, 0, 0, 0.45)"');
   });

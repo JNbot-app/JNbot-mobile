@@ -1,4 +1,5 @@
 import type { ChatClick, ChatLine } from "./chat";
+import type { McGlyphs, McRun } from "../generated/client-contract/mcText";
 
 export type InventoryItem = {
   name?: string;
@@ -38,9 +39,12 @@ export type ScreenPrompt =
   | {
       kind: "dialog";
       title: string;
-      body: { text?: ChatLine; item?: { name: string; count: number } }[];
+      titleRuns?: McRun[];
+      body: { text?: ChatLine; runs?: McRun[]; width?: number; item?: { name: string; count: number } }[];
       inputs: DialogInput[];
-      buttons: { label: string; tooltip?: string; click?: ChatClick }[];
+      buttons: { label: string; runs?: McRun[]; width?: number; tooltip?: string; click?: ChatClick }[];
+      /** Resource pack glyphs of its text: the dialog is drawn in GUI pixels like the game */
+      glyphs?: McGlyphs;
       columns: number;
       canEscape: boolean;
     };

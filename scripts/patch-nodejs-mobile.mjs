@@ -51,7 +51,7 @@ export function patchNodejsMobile() {
   // 1. Patch Gradle to rename .gz to .gz.dat so AAPT does not strip or corrupt .gz assets
   if (fs.existsSync(gradlePath)) {
     let gradle = fs.readFileSync(gradlePath, 'utf8');
-    const oldTaskRegex = /task CopyNodeProjectAssetsFolder\s*\(type:\s*Sync\)\s*\{[\s\S]*?into "\$\{rootProject\.buildDir\}\/nodejs-assets\/nodejs-project\/"\s*\}/;
+    const oldTaskRegex = /task CopyNodeProjectAssetsFolder\s*\(type:\s*Sync\)\s*\{[\s\S]*?\n\}/;
     const newTask = `task CopyNodeProjectAssetsFolder (type:Sync) {
     description "Copies the Node Project to a build folder for manipulation."
     from ("\${rootProject.projectDir}/../nodejs-assets/nodejs-project") {
@@ -66,12 +66,13 @@ export function patchNodejsMobile() {
     into "\${rootProject.buildDir}/nodejs-assets/nodejs-project/"
 }`;
     if (!gradle.includes("details.name = details.name + '.dat'")) {
-      if (oldTaskRegex.test(gradle)) {
-        gradle = gradle.replace(oldTaskRegex, newTask);
-        fs.writeFileSync(gradlePath, gradle, 'utf8');
-        console.log('Patched nodejs-mobile-react-native/android/build.gradle with .gz.dat asset renaming.');
-        patchedAny = true;
+      if (!oldTaskRegex.test(gradle)) {
+        throw new Error('Could not patch CopyNodeProjectAssetsFolder; .gz backend data would be left out of the APK.');
       }
+      gradle = gradle.replace(oldTaskRegex, newTask);
+      fs.writeFileSync(gradlePath, gradle, 'utf8');
+      console.log('Patched nodejs-mobile-react-native/android/build.gradle with .gz.dat asset renaming.');
+      patchedAny = true;
     }
   }
 

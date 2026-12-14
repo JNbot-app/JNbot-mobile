@@ -20,6 +20,7 @@ export enum Themes {
   GOLD = 'gold',
   SCULK = 'sculk',
   BASALT = 'basalt',
+  GRAPHITE = 'graphite',
 }
 
 export type ThemeColors = {
@@ -302,6 +303,41 @@ export const basaltPalette: ThemeColors = {
   overlay: 'rgba(0,0,0,0.8)',
 };
 
+export const graphitePalette: ThemeColors = {
+  bg: '#070708',
+  bgElevated: '#18181C',
+  surface: '#111114',
+  surfaceAlt: '#18181C',
+  surfaceHover: '#1F1F24',
+  border: '#2A2A30',
+  borderSubtle: '#1F1F24',
+
+  text: '#E8E8EA',
+  textMuted: '#A0A0A8',
+  textFaint: '#6C6C74',
+
+  primary: '#E8E8EA',
+  primaryPressed: '#C8C8CC',
+  primaryDim: '#8A8A90',
+  primarySoft: 'rgba(255,255,255,0.08)',
+  primaryOn: '#070708',
+  accent: '#A0A0A8',
+
+  success: '#6DD58C',
+  successSoft: 'rgba(109,213,140,0.14)',
+  warning: '#F2B84B',
+  warningSoft: 'rgba(242,184,75,0.14)',
+  danger: '#F28B82',
+  dangerSoft: 'rgba(242,139,130,0.14)',
+  info: '#8AB4F8',
+  infoSoft: 'rgba(138,180,248,0.14)',
+
+  online: '#6DD58C',
+  offline: '#6C6C74',
+  paused: '#F2B84B',
+  overlay: 'rgba(0,0,0,0.85)',
+};
+
 export const themePalettes: Record<Themes, ThemeColors> = {
   [Themes.DARK]: darkPalette,
   [Themes.LIGHT]: lightPalette,
@@ -310,6 +346,7 @@ export const themePalettes: Record<Themes, ThemeColors> = {
   [Themes.SCULK]: sculkPalette,
   [Themes.NIGHT]: nightPalette,
   [Themes.BASALT]: basaltPalette,
+  [Themes.GRAPHITE]: graphitePalette,
 };
 
 export interface ThemeMeta {
@@ -384,6 +421,15 @@ export const THEMES_META: ThemeMeta[] = [
     primaryColor: basaltPalette.primary,
     surfaceColor: basaltPalette.surface,
     bgColor: basaltPalette.bg,
+    isDark: true,
+  },
+  {
+    id: Themes.GRAPHITE,
+    name: 'Graphite',
+    description: 'Quiet near-black neutrals with an off-white accent',
+    primaryColor: graphitePalette.primary,
+    surfaceColor: graphitePalette.surface,
+    bgColor: graphitePalette.bg,
     isDark: true,
   },
 ];

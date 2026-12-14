@@ -1,4 +1,4 @@
-import { getBlockColorMap } from "./blockColors";
+import { getBlockColors } from "./blockColors";
 
 export type WorldPosition = { x: number; y?: number; z: number };
 export type MapEntity = { id: number; kind: "player" | "mob"; name: string; x: number; y: number | null; z: number };
@@ -31,7 +31,7 @@ export type CachedWorldMap = {
 
 type WorldMapBounds = WorldMapImage["bounds"];
 
-export { getBlockColorMap, resolveMinecraftVersion } from "./blockColors";
+export { getBlockColors, resolveMinecraftVersion } from "./blockColors";
 
 const CHUNK_SIZE = 16;
 const PACKED_VALUES_PER_CHUNK = (CHUNK_SIZE * CHUNK_SIZE) / 2;
@@ -225,8 +225,8 @@ export function worldToScreenPosition(
   };
 }
 
-export function buildWorldMapSvg(chunks: WorldChunks, version?: string): WorldMapImage | null {
-  const versionKey = version ?? "";
+export function buildWorldMapSvg(chunks: WorldChunks, version: string | undefined, blockNames: readonly (string | null)[]): WorldMapImage | null {
+  const versionKey = `${version ?? ""}:${blockNames.length}`;
   const cachedByVersion = renderedImageCache.get(chunks);
   if (cachedByVersion?.has(versionKey)) return cachedByVersion.get(versionKey) ?? null;
 
@@ -266,7 +266,7 @@ export function buildWorldMapSvg(chunks: WorldChunks, version?: string): WorldMa
   const width = (maxChunkX - minChunkX + 1) * CHUNK_SIZE;
   const height = (maxChunkZ - minChunkZ + 1) * CHUNK_SIZE;
 
-  const colorMap = getBlockColorMap(version);
+  const blockColors = getBlockColors(version, blockNames);
   const colorPaths = new Map<string, string[]>();
   const shadePaths = new Map<string, string[]>();
   const cliffSegments: string[] = [];
@@ -296,7 +296,7 @@ export function buildWorldMapSvg(chunks: WorldChunks, version?: string): WorldMa
           const packed = chunk.data[packedIndex] >>> 0;
           const block = column % 2 === 0 ? packed >>> 16 : packed & 0xffff;
           if (block !== 0) {
-            color = colorMap[block] ?? DEFAULT_BLOCK_COLOR;
+            color = blockColors[block] ?? DEFAULT_BLOCK_COLOR;
 
             if (hasHeights) {
               const curY = getTileHeight(chunk.data, column, row);

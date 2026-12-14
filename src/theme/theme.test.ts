@@ -19,7 +19,7 @@ describe('theme system', () => {
     applyTheme(Themes.DARK, false);
   });
 
-  test('provides all 7 supported themes with meta info', () => {
+  test('provides all 8 supported themes with meta info', () => {
     const available = getAvailableThemes();
     expect(available.map((t) => t.id)).toEqual([
       Themes.DARK,
@@ -29,6 +29,7 @@ describe('theme system', () => {
       Themes.SCULK,
       Themes.NIGHT,
       Themes.BASALT,
+      Themes.GRAPHITE,
     ]);
 
     const light = available.find((t) => t.id === Themes.LIGHT)!;

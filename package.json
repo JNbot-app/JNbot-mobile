@@ -3,7 +3,7 @@
   "version": "3.2.5",
   "main": "expo-router/entry",
   "scripts": {
-    "postinstall": "node scripts/patch-nodejs-mobile.mjs && node scripts/patch-react-native-prebuilt.mjs && node scripts/patch-apple-targets.mjs",
+    "postinstall": "node scripts/patch-nodejs-mobile.mjs && node scripts/patch-react-native-prebuilt.mjs && node scripts/patch-apple-targets.mjs && node scripts/patch-expo-simulator.mjs",
     "verify:android-page-size": "node scripts/android-page-size.mjs android/app/build/outputs/bundle/release/app-release.aab",
     "verify:local-backend": "node scripts/verify-local-backend.mjs",
     "prebuild:native": "npm run verify:local-backend && expo prebuild",

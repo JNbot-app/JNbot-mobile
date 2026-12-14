@@ -2,6 +2,7 @@ import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Button, Txt } from "../ui";
 import { NativeIcon } from "../NativeIcon";
+import { McpVideo } from "./McpVideo";
 import { colors, radii, spacing } from "../../theme/theme";
 
 type ChatMessage = { from: "you" | "other"; text: string; tool?: string };
@@ -45,6 +46,7 @@ export function McpWelcome({ onStart }: { onStart: () => void }) {
         <Button title="Get started" onPress={onStart} />
         <Txt variant="faint" style={{ textAlign: "center" }}>Free with Claude. Also works with ChatGPT and other AI apps.</Txt>
       </View>
+      <McpVideo />
     </ScrollView>
   );
 }
