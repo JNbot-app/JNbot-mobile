@@ -13,7 +13,9 @@ export const draftFromAlt = (alt?: AltWithData, onlineMode = false): AltDraft =>
 
 export function validateAltDraft(draft: AltDraft, alts: AltWithData[], originalUsername?: string, onlineMode = false): string | null {
   const username = draft.username.trim();
-  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return 'Use 3–16 letters, numbers, or underscores.';
+  // An alt may keep the name it already has, even one saved under older, looser rules.
+  const keepsName = username.toLowerCase() === originalUsername?.toLowerCase();
+  if (!keepsName && !/^[A-Za-z0-9_]{3,16}$/.test(username)) return 'Use 3–16 letters, numbers, or underscores.';
   if (alts.some((alt) => alt.username.toLowerCase() === username.toLowerCase() && alt.username.toLowerCase() !== originalUsername?.toLowerCase())) return 'This alt already exists in this profile.';
   const authenticationError = accountAuthenticationError({ ...draft, premium: onlineMode || draft.premium }, onlineMode);
   if (authenticationError) return authenticationError;

@@ -39,7 +39,7 @@ export function buildAltUpdateReview(
 
   for (const [username, update] of Object.entries(request.updates)) {
     const currentAlt = altByName.get(username.toLowerCase());
-    const usernameError = /^[A-Za-z0-9_]{3,16}$/.test(username)
+    const usernameError = currentAlt || /^[A-Za-z0-9_]{3,16}$/.test(username)
       ? undefined
       : "Use a Minecraft username with 3–16 letters, numbers, or underscores.";
     if (update === null) {
