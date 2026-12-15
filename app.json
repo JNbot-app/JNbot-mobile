@@ -2,7 +2,7 @@
   "expo": {
     "name": "JNbot",
     "slug": "jnbot",
-    "version": "3.5.0",
+    "version": "3.5.1",
     "description": "JNbot for iOS and Android. Run and automate Minecraft bots directly on your phone, or connect to your JNbot desktop to control it from anywhere. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -20,6 +20,7 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Used to scan the pairing QR code shown in the desktop app.",
         "ITSAppUsesNonExemptEncryption": false,
+        "UIViewControllerBasedStatusBarAppearance": true,
         "ALTAppGroups": [
           "group.com.jnbot.app"
         ]
@@ -32,7 +33,7 @@
     },
     "android": {
       "package": "com.jnbot.app",
-      "versionCode": 34,
+      "versionCode": 35,
       "adaptiveIcon": {
         "backgroundColor": "#08090A",
         "foregroundImage": "./assets/android-icon-foreground.png",

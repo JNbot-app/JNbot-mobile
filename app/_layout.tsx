@@ -10,7 +10,6 @@ import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import { Stack, useNavigationContainerRef } from 'expo-router';
 import { ConnectionProvider } from '../src/net/ConnectionProvider';
 import { loadSavedTheme, useTheme } from '../src/theme/theme';
@@ -61,12 +60,12 @@ export default Sentry.wrap(function RootLayout() {
               <SystemNotifications />
               <AppFeedbackProvider>
                 <AutomationDrawerProvider>
-                  <StatusBar style={isDark ? "light" : "dark"} />
                   <Stack
                     screenOptions={{
                       headerShown: false,
                       contentStyle: { backgroundColor: colors.bg },
                       gestureEnabled: false,
+                      statusBarStyle: isDark ? 'light' : 'dark',
                     }}
                   >
                     <Stack.Screen name="index" options={{ gestureEnabled: false }} />

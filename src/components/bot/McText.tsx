@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { PixelRatio, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import {
   LINE_HEIGHT,
@@ -28,6 +28,8 @@ type Props = {
 };
 
 const WHITE = "#FFFFFF";
+/** Rounds to a whole device pixel: whole points leave visible seams on 2x/3x screens. */
+const snap = PixelRatio.roundToNearestPixel;
 
 /** Vanilla's shadow: the text colour at a quarter brightness. */
 function shadowOf(run: McRun) {
@@ -54,11 +56,11 @@ function TextGlyphs({ piece, left, top, s, fonts }: { piece: TextPiece; left: nu
   const { run } = piece;
   const color = run.color ?? WHITE;
   const shadow = shadowOf(run);
-  // Minecraftia: 8 font pixels per em; its line box starts 2 pixels above the glyphs' cell
+  // Minecraftia: 8 font pixels per em; its glyphs start 2 pixels below the top of its line box
   const px = (s * piece.height) / 8;
   const style: TextStyle = {
     position: "absolute",
-    top: Math.round((top + 7 - piece.ascent) * s + 2 * px),
+    top: snap((top + 7 - piece.ascent) * s - 2 * px),
     fontFamily: MC_FONT,
     fontSize: 8 * px,
     includeFontPadding: false,
@@ -72,7 +74,7 @@ function TextGlyphs({ piece, left, top, s, fonts }: { piece: TextPiece; left: nu
   return (
     <>
       {words(piece, fonts.charWidth).map(({ text, x }) => {
-        const at = Math.round((left + x) * s);
+        const at = snap((left + x) * s);
         return (
           <React.Fragment key={x}>
             <Text style={[style, { left: at }]}>{text}</Text>
@@ -85,13 +87,14 @@ function TextGlyphs({ piece, left, top, s, fonts }: { piece: TextPiece; left: nu
   );
 }
 
-/** Edges snap to whole points, so glyphs that meet leave no seams at fractional scales. */
+/** Edges snap to device pixels, so glyphs that meet leave no seams at fractional scales. */
 function GlyphSprite({ piece, left, top, s, fonts }: { piece: GlyphPiece; left: number; top: number; s: number; fonts: McFonts }) {
   const { glyph, run } = piece;
   const texture = fonts.textures.get(glyph.t);
   if (!texture) return null;
   const k = (s * glyph.height) / glyph.h;
-  const x = Math.round(left * s);
+  const x = snap(left * s);
+  const y = snap((top + 7 - glyph.ascent) * s);
   // The game multiplies glyph textures by the text colour; on the usual white glyphs a tint matches
   const tint = run.color && run.color !== WHITE ? run.color : undefined;
   return (
@@ -100,9 +103,9 @@ function GlyphSprite({ piece, left, top, s, fonts }: { piece: GlyphPiece; left: 
       style={{
         position: "absolute",
         left: x,
-        top: Math.round((top + 7 - glyph.ascent) * s),
-        width: Math.round((left + piece.width) * s) - x,
-        height: Math.round(glyph.height * s),
+        top: y,
+        width: snap((left + piece.width) * s) - x,
+        height: snap((top + 7 - glyph.ascent + glyph.height) * s) - y,
         overflow: "hidden",
       }}
     >
