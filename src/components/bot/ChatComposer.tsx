@@ -38,7 +38,7 @@ export function ChatComposer({
     const timer = setTimeout(() => {
       void completeRef.current(value)
         .then((matches) => {
-          const useful = matches.filter((match) => applyCompletion(value, match) !== value);
+          const useful = [...new Set(matches)].filter((match) => applyCompletion(value, match) !== value);
           if (active && useful.length) setCompletion({ query: value, matches: useful });
         })
         .catch(() => undefined);

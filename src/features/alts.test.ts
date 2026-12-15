@@ -18,6 +18,12 @@ describe('alt drafts', () => {
     expect(validateAltDraft({ username: 'alpha', password: 'password', premium: false, ranks: {}, gkits: {} }, [alt('Alpha')])).toMatch(/already exists/);
   });
 
+  it('lets an alt keep a name saved under older rules', () => {
+    const draft = { username: 'old.name', password: '', premium: false, ranks: {}, gkits: {} };
+    expect(validateAltDraft(draft, [alt('old.name')], 'old.name')).toBeNull();
+    expect(validateAltDraft(draft, [])).toMatch(/3–16/);
+  });
+
   it('forces premium identity for premium servers without clearing saved passwords', () => {
     const source: AltWithData = { username: 'Alpha', data: { password: 'secret', ranks: {}, gkits: {} } };
     const result = altFromDraft(draftFromAlt(source), source, true);
